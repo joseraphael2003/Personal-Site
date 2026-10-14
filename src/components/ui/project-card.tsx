@@ -29,7 +29,7 @@ export function ProjectCard({
   return (
     <div
       className={`rounded-sm border border-edge bg-surface hover:border-edge-strong transition-colors font-text shadow-sm flex flex-col justify-between ${
-        hasImages
+        hasImages || project.wide
           ? "col-span-1 md:col-span-2 p-5 sm:p-7 space-y-4"
           : "col-span-1 p-4 sm:p-6 space-y-3.5"
       }`}
@@ -63,7 +63,7 @@ export function ProjectCard({
             >
               {project.category}
             </span>
-            <span className="text-xs sm:text-sm text-subtle">{project.year}</span>
+            <span className="text-xs sm:text-sm text-subtle whitespace-nowrap">{project.year}</span>
           </div>
         </div>
 

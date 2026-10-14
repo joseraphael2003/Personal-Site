@@ -4,6 +4,15 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased] - 2026-10-14
+
+### Changed
+- **Hirozen on Home Page**: Moved into `flagshipProjects` as the first, full-width card (new optional `Project.wide` field spans both columns without a gallery). Description and tech stack updated for the loader-based V2 (no WebDriver BiDi).
+- **Project Dates**: Every project now shows month and year (e.g. "Oct 2026"); the date no longer wraps on desktop.
+- **Hero Portrait LCP**: The desktop `/profile.png` loads eagerly, clearing Next.js's LCP warning.
+
+---
+
 ## [Unreleased] - 2026-10-03
 
 ### Added

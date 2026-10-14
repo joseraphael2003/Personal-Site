@@ -40,6 +40,8 @@ export interface Project {
   galleryImages?: GalleryItem[];
   repoUrl?: string | null;
   liveUrl?: string | null;
+  /** Span both grid columns even without a gallery. */
+  wide?: boolean;
 }
 
 export interface SkillCategory {
@@ -148,6 +150,21 @@ export const workExperience: WorkRole[] = [
 
 export const flagshipProjects: Project[] = [
   {
+    id: "hirozen",
+    title: "Hirozen",
+    tagline: "oh-my-pi Plugin for AI Control of Zen Browser",
+    description:
+      "An oh-my-pi plugin that lets an AI agent read, screenshot, and act on tabs in your everyday Zen browser through a hash-pinned in-browser loader, gated by in-Zen consent and per-action approval.",
+    category: "PERSONAL",
+    confidential: false,
+    year: "Oct 2026",
+    techStack: ["TypeScript", "Bun", "Firefox / Gecko", "JSWindowActors", "WebSocket", "oh-my-pi"],
+    primaryImage: null,
+    repoUrl: "https://github.com/joseraphael2003/Hirozen",
+    wide: true,
+    liveUrl: null,
+  },
+  {
     id: "social-media-dashboard",
     title: "Social Media Automation Dashboard",
     tagline: "Commissioned Internal Tool for Italian Agency",
@@ -155,7 +172,7 @@ export const flagshipProjects: Project[] = [
       "An automated multi-platform operations dashboard coordinating content scheduling, client asset intake, and notification dispatch across distributed messaging channels.",
     category: "COMMISSIONED",
     confidential: true,
-    year: "2026",
+    year: "Sep 2026",
     techStack: ["Python", "FastAPI", "Airtable API", "Telegram Bot API", "Apify", "Cron"],
   },
   {
@@ -166,7 +183,7 @@ export const flagshipProjects: Project[] = [
       "An autonomous web scraping actor developed with TypeScript, Crawlee, and residential proxy rotation. Built to ingest Reddit user profiles, engagement metrics, posts, and nested comment structures at scale while reliably bypassing rate limits.",
     category: "COMMISSIONED",
     confidential: false,
-    year: "2026",
+    year: "Sep 2026",
     techStack: ["TypeScript", "Apify SDK", "Crawlee", "Node.js", "Residential Proxies"],
     primaryImage: null,
     repoUrl: null,
@@ -180,7 +197,7 @@ export const flagshipProjects: Project[] = [
       "Algorithmic decision-support system that filters and scores backlink domains from high-volume inventory by niche relevance, authority metrics, and automated HTTP heuristic checks.",
     category: "COMMISSIONED",
     confidential: true,
-    year: "2026",
+    year: "Aug 2026",
     techStack: ["TypeScript", "Next.js", "Python", "Ahrefs API", "HTTP Crawlers", "Tailwind CSS"],
   },
   {
@@ -191,7 +208,7 @@ export const flagshipProjects: Project[] = [
       "Internal automation tool built for Integrya Technologies streamlining project management, QA workflows, and automated extraction of actionable tasks from company meeting minutes.",
     category: "INTERNSHIP",
     confidential: false,
-    year: "2026",
+    year: "Jul 2026",
     techStack: ["Django", "React", "PostgreSQL", "Python", "REST API"],
     primaryImage: null,
     repoUrl: null,
@@ -205,7 +222,7 @@ export const flagshipProjects: Project[] = [
       "An operations hub integrating Telegram bot intakes, n8n automations, Google Drive, and Supabase. Auto-extracts invoice and receipt data, triages support tickets, and enables human-in-the-loop editing.",
     category: "PERSONAL",
     confidential: false,
-    year: "2026",
+    year: "Jun 2026",
     techStack: ["Next.js 16", "React 19", "Tailwind CSS", "Supabase", "n8n", "Vercel AI SDK", "PostgreSQL"],
     primaryImage: "/projects/opsdeck/opsdeck-dashboard.png",
     galleryImages: [
@@ -241,7 +258,7 @@ export const flagshipProjects: Project[] = [
       "Local memory assistant utilizing semantic search and LLM-powered extraction over markdown and conversation archives. Exposes MCP and REST APIs for external tool integration.",
     category: "PERSONAL",
     confidential: false,
-    year: "2026",
+    year: "May 2026",
     techStack: ["Python", "React", "SQLite", "ChromaDB", "MCP API", "FastAPI"],
     primaryImage: "/projects/mnemosyne/mnemosyne-1.png",
     galleryImages: [
@@ -257,20 +274,6 @@ export const flagshipProjects: Project[] = [
 ];
 
 export const archiveProjects: Project[] = [
-  {
-    id: "hirozen",
-    title: "Hirozen",
-    tagline: "oh-my-pi Plugin for AI Control of Zen Browser",
-    description:
-      "An oh-my-pi plugin that gives the agent consent-gated access to a running Zen browser: lists tabs and spaces, reads page text, and takes screenshots over an HMAC-authenticated loopback link and on-demand WebDriver BiDi.",
-    category: "PERSONAL",
-    confidential: false,
-    year: "2026",
-    techStack: ["TypeScript", "Bun", "WebDriver BiDi", "WebSocket", "oh-my-pi"],
-    primaryImage: null,
-    repoUrl: "https://github.com/joseraphael2003/Hirozen",
-    liveUrl: null,
-  },
   ...flagshipProjects,
   {
     id: "mubrew",
@@ -280,7 +283,7 @@ export const archiveProjects: Project[] = [
       "Mobile tracking application built with Flutter and Supabase featuring custom brew timers, parameter logging, ratio calculations, and bean inventory management.",
     category: "PERSONAL",
     confidential: false,
-    year: "2026",
+    year: "Feb 2026",
     techStack: ["Flutter", "Dart", "Supabase", "PostgreSQL"],
     primaryImage: "/projects/mubrew/mubrew-1.jpg",
     galleryImages: [
@@ -319,7 +322,7 @@ export const archiveProjects: Project[] = [
       "Geospatial data visualization analyzing emergency and traffic incident patterns across Naga City coordinates using React, Vite, Kepler.gl, and Python data preprocessing.",
     category: "PERSONAL",
     confidential: false,
-    year: "2026",
+    year: "Mar 2026",
     techStack: ["React", "Vite", "Kepler.gl", "Python", "Geospatial Analysis"],
     primaryImage: "/projects/heatmap/heatmap-1.png",
     galleryImages: [

@@ -180,6 +180,7 @@ export function Hero() {
                   alt={profile.name}
                   fill
                   sizes="340px"
+                  loading="eager"
                   className="object-cover object-top"
                 />
 
