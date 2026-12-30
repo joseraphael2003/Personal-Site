@@ -1,0 +1,35 @@
+/// Builds the portfolio into the directory given as the first argument.
+namespace site
+
+priv fn run_build() -> () needs { std.sys.Fs, std.sys.Stdio, std.sys.Env } fails { std.sys.IoError } {
+    let args = std.os.args()
+    let out_dir = if args.len() > 0u64 { args[0].clone() } else { "dist" }
+
+    let site = web_build.Site.new(out_dir)
+    site.origin = "https://jrdichoso.vercel.app"
+    site.public_dir = "target/public"
+    site.emit_cf_headers = false
+    site.emit_manifest = false
+
+    let css_url = site.add_asset("styles.css", "target/styles.css")?
+    let head = web.Head { title: "Jose Raphael V. Dichoso | Portfolio", styles: css_url }
+    site.add_html("/", web.page(head) { v => v.main_el { v => v.h1 { v => v.text("Jose Raphael V. Dichoso") } } })
+
+    let rep = site.build()?
+    std.sys.Stdio.write_out(rep.format_table())?
+    ()
+}
+
+pub fn main() -> u8 {
+    provide { std.sys.Host } {
+        try {
+            run_build()?
+            0u8
+        } catch {
+            e => {
+                std.sys.Stdio.eprintln("site build failed: ${e}")
+                1u8
+            }
+        }
+    }
+}

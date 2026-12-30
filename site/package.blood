@@ -1,0 +1,12 @@
+/// Static site generator for the portfolio.
+Package {
+    name: "site"
+    src: "."
+    entry: "site.main"
+    // .Env is needed for std.os.args() (output directory argument).
+    caps: [.Fs, .Stdio, .Env]
+    deps: [
+        Dep { name: "web" }
+        Dep { name: "web_build", caps: [.Fs, .Stdio] }
+    ]
+}

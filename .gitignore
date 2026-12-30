@@ -51,3 +51,10 @@ public/temp/
 # local agent skills
 .agents/
 skills-lock.json
+
+# blood toolchain and build output
+/.blood-web
+/.tools
+/.blood
+/target
+/dist
