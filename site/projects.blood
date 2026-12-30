@@ -129,7 +129,7 @@ priv fn projects_page(css: str, js: str) -> str {
 
     web.page(head) { v =>
         skip_link(mut v)
-        v.main_el(id: "main", class: "min-h-[100dvh] bg-page text-body px-4 py-8 sm:px-8 sm:py-16 font-text") { v =>
+        v.main_el(id: "main", tab: .Skip, class: "min-h-[100dvh] bg-page text-body px-4 py-8 sm:px-8 sm:py-16 font-text") { v =>
             v.div(class: "mx-auto max-w-6xl space-y-10") { v =>
                 v.div { v =>
                     v.link("/#projects", class: "press group inline-flex min-h-11 cursor-pointer items-center gap-2 text-sm text-muted hover:text-accent-hover sm:min-h-0") { v =>

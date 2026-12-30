@@ -45,11 +45,11 @@ priv fn thumbnail(id: str, index: u64, item: GalleryItem, mut v: web.View<web.Em
 /// revealing it moves nothing: a 44 px target around a small painted control.
 priv fn pause_button(strip_id: str, label: str, mut v: web.View<web.Empty>) {
     let name = "Pause ${label}"
-    v.el("button", class: "press group absolute right-0 bottom-0 inline-flex size-11 cursor-pointer items-end justify-end p-1.5 text-body", label: name, title: "Pause", hidden: true) { v =>
+    v.el("button", class: "press group absolute right-0 bottom-0 inline-flex size-11 cursor-pointer items-end justify-end p-1.5 text-body hover:text-ink", label: name, hidden: true) { v =>
         v.attr("type", "button")
         v.attr("data-marquee-pause", strip_id)
         v.attr("aria-pressed", "false")
-        v.span(class: "inline-flex size-6 items-center justify-center gap-[3px] rounded-sm border border-edge-control bg-raised/90 group-aria-pressed:border-accent", decorative: true) { v =>
+        v.span(class: "inline-flex size-6 items-center justify-center gap-[3px] rounded-sm border border-edge-control bg-raised/90 transition-colors group-hover:border-muted group-hover:bg-chip-hover group-aria-pressed:border-accent", decorative: true) { v =>
             v.span(class: "h-2.5 w-[3px] bg-current") { _v => () }
             v.span(class: "h-2.5 w-[3px] bg-current") { _v => () }
         }
@@ -62,7 +62,7 @@ priv fn lightbox(id: str, index: u64, item: GalleryItem, mut v: web.View<web.Emp
     v.el("dialog", id: dialog_id, class: "modal max-h-[88dvh] max-w-[min(94vw,64rem)] rounded-sm border border-edge bg-raised p-3 text-body shadow-2xl sm:p-4") { v =>
         v.attr("closedby", "any")
         v.attr("aria-labelledby", caption_id)
-        v.el("button", class: "press absolute top-4 right-4 z-10 inline-flex size-11 cursor-pointer items-center justify-center rounded-sm border border-edge-control bg-chip/90 text-muted hover:text-ink", label: "Close") { v =>
+        v.el("button", class: "press absolute top-4 right-4 z-10 inline-flex size-11 cursor-pointer items-center justify-center rounded-sm border border-edge-control bg-chip/90 text-muted hover:bg-chip-hover hover:text-ink", label: "Close") { v =>
             v.attr("type", "button")
             v.attr("command", "close")
             v.attr("commandfor", dialog_id)

@@ -375,10 +375,13 @@ html:active-view-transition-type(page)::view-transition-new(root) {
   /* Desktop navigation link; active state is set via aria-current="location". */
   .nav-link {
     border: 1px solid transparent;
-    padding: 4px 8px;
+    padding: 4px 5px;
     border-radius: 2px;
     color: var(--muted);
     transition: color 150ms ease, background-color 150ms ease, border-color 150ms ease;
+  }
+  @media (width >= 80rem) {
+    .nav-link { padding-inline: 10px; }
   }
   .nav-link:hover {
     color: var(--ink);
@@ -529,7 +532,6 @@ html:active-view-transition-type(page)::view-transition-new(root) {
 .marquee-live.dragging,
 .marquee-live.dragging * { cursor: grabbing; }
 [data-marquee-pause][aria-pressed="true"] {
-  border-color: var(--accent-color);
   color: var(--accent-hover);
 }
 
@@ -617,8 +619,22 @@ footer[id] { scroll-margin-top: 4rem; }
   outline-offset: 2px;
 }
 
+/* Focused only by the skip link, where an outline around the page says nothing. */
+main:focus-visible { outline: none; }
+
+/* The page must not scroll behind a dialog; the gutter keeps it from shifting. */
+html { scrollbar-gutter: stable; }
+html:has(dialog[open]) { overflow: hidden; }
+
 @media (prefers-reduced-motion: no-preference) {
   html { scroll-behavior: smooth; }
+}
+/* High contrast mode flattens backgrounds, which is what these are drawn with. */
+@media (forced-colors: active) {
+  .icon,
+  .copy-email-btn::before,
+  [data-marquee-pause] span span,
+  [data-cycle="accent"] span { background: ButtonText; }
 }
 @media (prefers-reduced-motion: reduce) {
   .animate-text-shimmer,

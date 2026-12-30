@@ -57,7 +57,8 @@ priv fn svg_circle(mut v: web.View<web.Empty>, cx: str, cy: str, r: str) {
 /// github, graduation-cap, linkedin, loader-2, mail, map-pin, menu, moon, music,
 /// radio, send, sun, terminal, wrench, x.
 priv fn icon(name: str, class: str, mut v: web.View<web.Empty>) {
-    v.el("svg", class: class, decorative: true) { v =>
+    let svg_class = "shrink-0 ${class}"
+    v.el("svg", class: svg_class, decorative: true) { v =>
         v.attr("xmlns", "http://www.w3.org/2000/svg")
         v.attr("width", "24")
         v.attr("height", "24")

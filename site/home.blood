@@ -11,7 +11,7 @@ priv fn home_page(css: str, js: str, wasm: str, contributions: ContributionData)
     web.page(head) { v =>
         skip_link(mut v)
         site_header(wasm, mut v)
-        v.main_el(id: "main") { v =>
+        v.main_el(id: "main", tab: .Skip) { v =>
             hero_section(mut v)
             work_section(mut v)
             projects_section(mut v)
@@ -104,7 +104,7 @@ priv fn hero_section(mut v: web.View<web.Empty>) {
                             }
                             v.span(class: "js-only inline-flex") { v =>
                                 v.aria(.Live(.Polite))
-                                v.el("button", class: "press inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center rounded-sm border border-edge-control px-2 text-xs text-muted hover:bg-chip-hover hover:text-ink sm:min-h-0 sm:min-w-0 sm:py-0.5") { v =>
+                                v.el("button", class: "press relative min-w-16 cursor-pointer rounded-sm border border-edge-control px-2 py-0.5 text-center text-xs text-muted hover:bg-chip-hover hover:text-ink before:absolute before:-inset-x-1 before:-inset-y-3 before:content-[''] sm:before:hidden") { v =>
                                     v.attr("type", "button")
                                     v.tap(.Copy { text: p.email.clone(), done: "Copied" })
                                     v.text("Copy")

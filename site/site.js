@@ -39,14 +39,15 @@ for (const strip of document.querySelectorAll("[data-marquee]")) {
     setWidth = originals.reduce((sum, el) => sum + el.getBoundingClientRect().width + gap, 0);
     if (!setWidth) return;
     const sets = Math.ceil((strip.clientWidth + gap) / setWidth) + 2;
-    while (track.children.length < sets * originals.length) {
-      for (const el of originals) {
-        const clone = el.cloneNode(true);
-        clone.setAttribute("aria-hidden", "true");
-        clone.tabIndex = -1;
-        track.append(clone);
-      }
-    }
+    const cloneSet = () => originals.map((el) => {
+      const clone = el.cloneNode(true);
+      clone.setAttribute("aria-hidden", "true");
+      clone.tabIndex = -1;
+      return clone;
+    });
+    // One set goes in front, so the strip rests on the originals.
+    if (track.children.length === originals.length) track.prepend(...cloneSet());
+    while (track.children.length < sets * originals.length) track.append(...cloneSet());
     while (track.children.length > sets * originals.length) track.lastElementChild.remove();
     position = wrap(position);
     write();
@@ -108,6 +109,12 @@ for (const strip of document.querySelectorAll("[data-marquee]")) {
     if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
     e.preventDefault();
     velocity = 0;
+    const focused = originals.indexOf(document.activeElement);
+    if (focused >= 0) {
+      const next = focused + (e.key === "ArrowLeft" ? -1 : 1);
+      originals[(next + originals.length) % originals.length].focus();
+      return;
+    }
     position = wrap(position + (e.key === "ArrowLeft" ? -1 : 1) * strip.clientWidth * 0.35);
     write();
   });
@@ -180,6 +187,17 @@ emailDialog?.addEventListener("close", () => {
   const active = document.activeElement;
   if (active === document.body || emailDialog.contains(active)) document.getElementById("menu-toggle")?.focus();
 });
+
+// Firefox and Safari close a dialog on touchend, then send the click to whatever was behind it.
+let dismissedAt = -Infinity;
+document.addEventListener("touchend", (e) => {
+  if (e.target instanceof HTMLDialogElement) dismissedAt = e.timeStamp;
+}, { capture: true, passive: true });
+document.addEventListener("click", (e) => {
+  if (e.timeStamp - dismissedAt > 500 || e.target.closest("dialog")) return;
+  e.preventDefault();
+  e.stopPropagation();
+}, true);
 
 // Nav highlight: marks the section crossing the upper part of the viewport.
 const navLinks = [...document.querySelectorAll('.site-header a[href^="#"]')];

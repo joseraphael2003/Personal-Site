@@ -82,7 +82,7 @@ priv fn github_section(data: ContributionData, mut v: web.View<web.Empty>) {
         v.div(class: "mx-auto max-w-6xl space-y-8 px-4 sm:px-8") { v =>
             v.div(class: "flex flex-col justify-between gap-2 border-b border-edge pb-4 sm:flex-row sm:items-baseline") { v =>
                 v.h2(class: "font-display text-2xl uppercase tracking-wide text-ink sm:text-3xl") { v => v.text("GitHub Contribution Stream") }
-                v.el("a", class: "inline-flex items-center gap-1.5 text-sm text-muted transition-colors hover:text-accent-hover") { v =>
+                v.el("a", class: "inline-flex min-h-11 items-center gap-1.5 text-sm text-muted transition-colors hover:text-accent-hover sm:min-h-0") { v =>
                     v.attr("href", profile().github)
                     v.attr("target", "_blank")
                     v.attr("rel", "noopener noreferrer")
@@ -91,7 +91,7 @@ priv fn github_section(data: ContributionData, mut v: web.View<web.Empty>) {
                     icon("arrow-up-right", "size-3.5", mut v)
                 }
             }
-            v.div(class: "space-y-5 rounded-sm border border-edge bg-surface p-5 sm:p-7") { v =>
+            v.div(class: "space-y-4 rounded-sm border border-edge bg-surface p-5 sm:p-7") { v =>
                 if days.len() == 0u64 {
                     v.div(class: "space-y-3 rounded-sm border border-edge bg-page p-6 text-center") { v =>
                         v.div(class: "flex items-center justify-center gap-2 text-sm text-muted") { v =>
@@ -126,7 +126,7 @@ priv fn github_section(data: ContributionData, mut v: web.View<web.Empty>) {
                             }
                         }
                     }
-                    v.div(class: "grid grid-cols-3 gap-2 border-t border-edge/60 pt-3 text-xs text-subtle sm:grid-cols-6 lg:grid-cols-12") { v =>
+                    v.div(class: "grid grid-cols-3 gap-2 border-t border-edge/60 pt-4 text-xs text-subtle sm:grid-cols-6 lg:grid-cols-12") { v =>
                         for month in months {
                             v.div(class: "text-center font-bold text-body") { v => v.text("${month_name(month.month)} ${contribution_number(month.total)}") }
                         }

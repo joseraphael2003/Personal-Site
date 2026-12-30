@@ -38,14 +38,14 @@ priv fn site_header(wasm: str, mut v: web.View<web.Empty>) {
             // Left: Identity
             v.div(class: "flex items-center gap-3") { v =>
                 v.link("/", class: "group flex items-baseline gap-2 cursor-pointer") { v =>
-                    v.span(class: "font-display text-lg sm:text-xl text-ink tracking-wide group-hover:text-accent-hover transition-colors") { v =>
+                    v.span(class: "font-display text-lg sm:text-xl lg:text-lg xl:text-xl whitespace-nowrap text-ink tracking-wide group-hover:text-accent-hover transition-colors") { v =>
                         v.text(p.name)
                     }
                 }
             }
 
             // Center: Desktop Navigation
-            v.nav(class: "hidden lg:flex items-center gap-1 font-text text-sm text-muted", label: "Main") { v =>
+            v.nav(class: "hidden lg:flex items-center font-text text-sm xl:gap-1 text-muted", label: "Main") { v =>
                 for i in 0..NAV_LINKS.len() {
                     let (id, label) = NAV_LINKS[i]
                     let href = "#${id}"
@@ -53,13 +53,13 @@ priv fn site_header(wasm: str, mut v: web.View<web.Empty>) {
                         v.text(label)
                     }
                 }
-                v.el("button", class: "js-only ml-1 inline-flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-sm border border-edge-control transition-colors hover:border-edge-strong", label: "Toggle theme", title: "Toggle theme") { v =>
+                v.el("button", class: "js-only ml-1 inline-flex size-7 shrink-0 cursor-pointer items-center justify-center press rounded-sm border border-edge-control hover:border-muted hover:bg-chip-hover", label: "Toggle theme", title: "Toggle theme") { v =>
                     v.attr("type", "button")
                     v.attr("data-toggle", "theme")
                     icon("sun", "size-3.5 light:hidden", mut v)
                     icon("moon", "hidden size-3.5 light:block", mut v)
                 }
-                v.el("button", class: "js-only inline-flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-sm border border-edge-control transition-colors hover:border-edge-strong", label: "Cycle accent colour", title: "Cycle accent colour") { v =>
+                v.el("button", class: "js-only ml-1 xl:ml-0 inline-flex size-7 shrink-0 cursor-pointer items-center justify-center press rounded-sm border border-edge-control hover:border-muted hover:bg-chip-hover", label: "Cycle accent colour", title: "Cycle accent colour") { v =>
                     v.attr("type", "button")
                     v.attr("data-cycle", "accent")
                     v.span(class: "size-2.5 rounded-full bg-accent", decorative: true) { _v => () }
@@ -71,7 +71,7 @@ priv fn site_header(wasm: str, mut v: web.View<web.Empty>) {
                 email_button(
                     "Quick Email",
                     "size-3.5 text-on-accent",
-                    "cursor-pointer rounded-sm bg-accent px-3.5 py-1.5 text-sm font-text font-bold text-on-accent hover:bg-accent-hover btn-accent inline-flex items-center gap-1.5 shadow-sm",
+                    "cursor-pointer shrink-0 whitespace-nowrap rounded-sm bg-accent px-3.5 py-1.5 text-sm font-text font-bold text-on-accent hover:bg-accent-hover btn-accent inline-flex items-center gap-1.5 shadow-sm",
                     mut v,
                 )
             }
@@ -117,7 +117,7 @@ priv fn site_footer(mut v: web.View<web.Empty>) {
                     // blood-tap replaces button textContent for 1.4 s, so the copy icon is a CSS ::before mask.
                     v.span(class: "js-only inline-flex") { v =>
                         v.aria(.Live(.Polite))
-                        v.el("button", class: "copy-email-btn w-full sm:w-auto min-h-11 cursor-pointer rounded-sm border border-edge-control bg-chip px-4 py-3 text-sm text-body hover:bg-chip-hover hover:text-ink transition-colors inline-flex items-center justify-center gap-2 font-bold") { v =>
+                        v.el("button", class: "copy-email-btn press w-full sm:w-auto min-h-11 cursor-pointer rounded-sm border border-edge-control bg-chip px-4 py-3 text-sm text-body hover:bg-chip-hover hover:text-ink transition-colors inline-flex items-center justify-center gap-2 font-bold") { v =>
                             v.attr("type", "button")
                             v.tap(.Copy { text: p.email.clone(), done: "Email Copied" })
                             v.text("Copy Direct Email")
@@ -155,14 +155,14 @@ priv fn site_footer(mut v: web.View<web.Empty>) {
                 v.div(class: "flex flex-col gap-2 md:items-center") { v =>
                     v.span(class: "text-xs uppercase tracking-wider text-subtle font-bold") { v => v.text("CHANNELS") }
                     v.div(class: "flex items-center gap-4") { v =>
-                        v.link(p.github, class: "hover:text-accent-hover transition-colors inline-flex items-center gap-1") { v =>
+                        v.link(p.github, class: "hover:text-accent-hover transition-colors inline-flex min-h-11 items-center gap-1 sm:min-h-0") { v =>
                             v.attr("target", "_blank")
                             v.attr("rel", "noopener noreferrer")
                             icon("github", "size-4", mut v)
                             v.span { v => v.text("GitHub") }
                             icon("arrow-up-right", "size-3", mut v)
                         }
-                        v.link(p.linkedin, class: "hover:text-accent-hover transition-colors inline-flex items-center gap-1") { v =>
+                        v.link(p.linkedin, class: "hover:text-accent-hover transition-colors inline-flex min-h-11 items-center gap-1 sm:min-h-0") { v =>
                             v.attr("target", "_blank")
                             v.attr("rel", "noopener noreferrer")
                             icon("linkedin", "size-4", mut v)
@@ -190,7 +190,7 @@ priv fn email_dialog(wasm: str, mut v: web.View<web.Empty>) {
             v.h2(id: "email-title", class: "font-display text-lg sm:text-xl uppercase tracking-wide text-ink") { v =>
                 v.text("Quick Email")
             }
-            v.el("button", class: "inline-flex size-11 cursor-pointer items-center justify-center rounded-sm border border-edge-control text-muted hover:bg-chip-hover hover:text-ink transition-colors", label: "Close") { v =>
+            v.el("button", class: "inline-flex size-11 cursor-pointer items-center justify-center rounded-sm border border-edge-control text-muted press hover:bg-chip-hover hover:text-ink", label: "Close") { v =>
                 v.attr("type", "button")
                 v.attr("command", "close")
                 v.attr("commandfor", "email-modal")
