@@ -1,0 +1,85 @@
+/// The D1 thumbnail strip with its Pause button and one D4 dialog per image.
+namespace site
+
+/// `id` must be unique on the page: the strip and dialog ids derive from it.
+/// The dialogs sit in the wrapper, not in a `space-y-*` parent, which would
+/// override the auto margin that centres them.
+priv fn gallery(id: str, label: str, items: [GalleryItem], mut v: web.View<web.Empty>) {
+    if items.len() == 0u64 { return }
+    let strip_id = "strip-${id}"
+    v.div(class: "relative") { v =>
+        if items.len() == 1u64 {
+            v.div(class: "flex py-1") { v => thumbnail(id, 0u64, items[0], mut v) }
+        } else {
+            // The 4 px of padding and negative margin give the focus ring room inside the scroller.
+            v.div(id: strip_id, class: "marquee -mx-1", role: "region", label: label, tab: .Yes) { v =>
+                v.attr("data-marquee", "")
+                v.div(class: "flex w-max items-center gap-3 p-1") { v =>
+                    for i in 0..items.len() { thumbnail(id, i, items[i], mut v) }
+                }
+            }
+            pause_button(strip_id, label, mut v)
+        }
+        for i in 0..items.len() { lightbox(id, i, items[i], mut v) }
+    }
+}
+
+priv fn thumbnail(id: str, index: u64, item: GalleryItem, mut v: web.View<web.Empty>) {
+    let dialog_id = "lb-${id}-${index}"
+    v.el("button", class: "press shrink-0 snap-start cursor-pointer overflow-hidden rounded-sm border border-edge hover:border-edge-strong", label: item.caption) { v =>
+        v.attr("type", "button")
+        v.attr("command", "show-modal")
+        v.attr("commandfor", dialog_id)
+        v.el("img", class: "block aspect-video w-32 bg-chip object-cover sm:w-40 lg:w-44") { v =>
+            v.attr("src", thumb_url(item))
+            v.attr("alt", item.caption)
+            v.attr("width", "${item.thumb_width}")
+            v.attr("height", "${item.thumb_height}")
+            v.attr("loading", "lazy")
+            v.attr("decoding", "async")
+        }
+    }
+}
+
+/// Rendered `hidden`; `site.js` reveals it. It overlays the strip's corner, so
+/// revealing it moves nothing: a 44 px target around a small painted control.
+priv fn pause_button(strip_id: str, label: str, mut v: web.View<web.Empty>) {
+    let name = "Pause ${label}"
+    v.el("button", class: "press group absolute right-0 bottom-0 inline-flex size-11 cursor-pointer items-end justify-end p-1.5 text-body", label: name, title: "Pause", hidden: true) { v =>
+        v.attr("type", "button")
+        v.attr("data-marquee-pause", strip_id)
+        v.attr("aria-pressed", "false")
+        v.span(class: "inline-flex size-6 items-center justify-center gap-[3px] rounded-sm border border-edge-control bg-raised/90 group-aria-pressed:border-accent", decorative: true) { v =>
+            v.span(class: "h-2.5 w-[3px] bg-current") { _v => () }
+            v.span(class: "h-2.5 w-[3px] bg-current") { _v => () }
+        }
+    }
+}
+
+priv fn lightbox(id: str, index: u64, item: GalleryItem, mut v: web.View<web.Empty>) {
+    let dialog_id = "lb-${id}-${index}"
+    let caption_id = "${dialog_id}-cap"
+    v.el("dialog", id: dialog_id, class: "modal max-h-[88dvh] max-w-[min(94vw,64rem)] rounded-sm border border-edge bg-raised p-3 text-body shadow-2xl sm:p-4") { v =>
+        v.attr("closedby", "any")
+        v.attr("aria-labelledby", caption_id)
+        v.el("button", class: "press absolute top-4 right-4 z-10 inline-flex size-11 cursor-pointer items-center justify-center rounded-sm border border-edge-control bg-chip/90 text-muted hover:text-ink", label: "Close") { v =>
+            v.attr("type", "button")
+            v.attr("command", "close")
+            v.attr("commandfor", dialog_id)
+            icon("x", "size-4", mut v)
+        }
+        v.el("figure", class: "flex flex-col items-center gap-3") { v =>
+            v.el("img", class: "h-auto max-h-[74dvh] w-auto max-w-full rounded-sm object-contain") { v =>
+                v.attr("src", full_url(item))
+                v.attr("alt", item.caption)
+                v.attr("width", "${item.full_width}")
+                v.attr("height", "${item.full_height}")
+                v.attr("loading", "lazy")
+                v.attr("decoding", "async")
+            }
+            v.el("figcaption", id: caption_id, class: "font-text text-xs text-copy text-center sm:text-sm") { v =>
+                v.text(item.caption)
+            }
+        }
+    }
+}

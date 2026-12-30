@@ -97,6 +97,8 @@ for (const strip of document.querySelectorAll("[data-marquee]")) {
     if (drag || Math.abs(strip.scrollLeft - written) <= 1) return;
     position = written = strip.scrollLeft;
     if (touched && settle) settleSoon();
+    // Wrapping here would scroll a keyboard-focused thumbnail out of sight.
+    if (strip.matches(":has(:focus-visible)")) return;
     if (position < 1 || position >= strip.scrollWidth - strip.clientWidth - 1) {
       position = wrap(position);
       write();
@@ -196,14 +198,12 @@ if (navLinks.length) {
       else a.removeAttribute("aria-current");
     }
   };
-  const observer = new IntersectionObserver((entries) => {
-    for (const { target, isIntersecting, boundingClientRect } of entries) {
-      if (isIntersecting) current = target.id;
-      // Back above the first section: the hero has no nav link.
-      else if (target === sections[0] && current === target.id && boundingClientRect.top > 0) current = "";
-    }
+  // Fires whenever a section crosses the line 40% down the viewport. Above the
+  // first section nothing matches: the hero has no nav link.
+  const observer = new IntersectionObserver(() => {
+    current = sections.findLast((s) => s.getBoundingClientRect().top < innerHeight * 0.4)?.id ?? "";
     render();
-  }, { rootMargin: "-20% 0px -60% 0px" });
+  }, { rootMargin: "0px 0px -60% 0px" });
   for (const section of sections) observer.observe(section);
   addEventListener("scroll", render, { passive: true });
 }

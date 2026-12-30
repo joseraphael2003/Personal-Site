@@ -1,0 +1,174 @@
+/// The project card shared by both pages, and the `/projects` archive page.
+namespace site
+
+priv fn category_key(category: ProjectCategory) -> str {
+    match category {
+        .Commissioned => "COMMISSIONED",
+        .Personal => "PERSONAL",
+        .Internship => "INTERNSHIP",
+    }
+}
+
+priv fn badge_class(category: ProjectCategory) -> str {
+    match category {
+        .Commissioned => "inline-block rounded-sm px-2.5 py-0.5 text-xs font-bold uppercase tracking-wider bg-accent/15 border border-accent/40 text-accent-hover",
+        .Internship => "inline-block rounded-sm px-2.5 py-0.5 text-xs font-bold uppercase tracking-wider bg-transparent border border-dashed border-accent/50 text-accent-hover",
+        .Personal => "inline-block rounded-sm px-2.5 py-0.5 text-xs font-bold uppercase tracking-wider bg-chip-hover border border-faint text-body",
+    }
+}
+
+/// `heading` is the title's tag. The number is filled in by the `.project-grid`
+/// CSS counter, so the card only needs to sit inside one.
+priv fn project_card(project: Project, heading: str, mut v: web.View<web.Empty>) {
+    let has_images = project.gallery_images.len() > 0u64
+    let wide = has_images || project.wide
+    let card_class = if wide {
+        "col-span-1 md:col-span-2 p-5 sm:p-7 space-y-4 rounded-sm border border-edge bg-surface hover:border-edge-strong transition-colors font-text shadow-sm flex flex-col justify-between"
+    } else {
+        "col-span-1 p-4 sm:p-6 space-y-3.5 rounded-sm border border-edge bg-surface hover:border-edge-strong transition-colors font-text shadow-sm flex flex-col justify-between"
+    }
+    // Half-width cards are too narrow for one header row before `lg`.
+    let header_class = if wide {
+        "flex flex-col sm:flex-row sm:items-baseline justify-between gap-2 border-b border-edge pb-2.5 sm:pb-3"
+    } else {
+        "flex flex-col lg:flex-row lg:items-baseline justify-between gap-2 border-b border-edge pb-2.5 sm:pb-3"
+    }
+    v.div(class: card_class) { v =>
+        v.attr("data-category", category_key(project.category))
+        v.div(class: "space-y-3") { v =>
+            v.div(class: header_class) { v =>
+                v.div(class: "min-w-0") { v =>
+                    v.div(class: "flex items-baseline gap-2") { v =>
+                        v.span(class: "card-number text-xs sm:text-sm text-subtle shrink-0 whitespace-nowrap") { _v => () }
+                        v.el(heading, class: "font-text font-bold text-base sm:text-lg text-ink uppercase tracking-wide") { v =>
+                            v.text(project.title)
+                        }
+                    }
+                    v.p(class: "text-xs sm:text-sm text-muted mt-1") { v => v.text(project.tagline) }
+                }
+                v.div(class: "flex shrink-0 items-center gap-2.5") { v =>
+                    v.span(class: badge_class(project.category)) { v => v.text(project.category_label) }
+                    v.span(class: "text-xs sm:text-sm text-subtle whitespace-nowrap") { v => v.text(project.year) }
+                }
+            }
+
+            v.p(class: "text-xs sm:text-sm text-copy leading-normal sm:leading-relaxed") { v =>
+                v.text(project.description)
+            }
+
+            v.div(class: "flex flex-wrap items-center gap-1.5 pt-0.5") { v =>
+                for i in 0..project.tech_stack.len() {
+                    v.span(class: "rounded-sm border border-edge bg-chip px-2 py-0.5 text-xs text-copy") { v =>
+                        v.text(project.tech_stack[i])
+                    }
+                }
+            }
+
+            if has_images {
+                v.div(class: "pt-2") { v =>
+                    let label = if project.gallery_label is .Some(text) { text.clone() } else { project.title.clone() }
+                    gallery(project.id, label, project.gallery_images, mut v)
+                }
+            }
+        }
+
+        if project.repo_url is .Some(_) || project.live_url is .Some(_) {
+            v.div(class: "pt-3 border-t border-edge/60 flex flex-wrap items-center gap-4 text-xs sm:text-sm mt-auto") { v =>
+                if project.repo_url is .Some(url) { card_link(url, "github", "Source Repository", mut v) }
+                if project.live_url is .Some(url) { card_link(url, "external-link", "Live System", mut v) }
+            }
+        }
+    }
+}
+
+priv fn card_link(url: str, icon_name: str, label: str, mut v: web.View<web.Empty>) {
+    v.link(url, class: "group inline-flex min-h-11 cursor-pointer items-center gap-1.5 text-muted transition-colors hover:text-accent-hover sm:min-h-0") { v =>
+        v.attr("target", "_blank")
+        v.attr("rel", "noopener noreferrer")
+        icon(icon_name, "size-4", mut v)
+        v.span { v => v.text(label) }
+        icon("arrow-up-right", "size-3.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5", mut v)
+    }
+}
+
+priv fn filter_chip(value: str, label: str, checked: bool, mut v: web.View<web.Empty>) {
+    let id = "cat-${value}"
+    v.el("input", id: id, class: "filter-radio sr-only") { v =>
+        v.attr("type", "radio")
+        v.attr("name", "cat")
+        v.attr("value", value)
+        if checked { v.attr("checked", "") }
+    }
+    v.label(class: "filter-chip press inline-flex min-h-[44px] cursor-pointer items-center rounded-sm border border-edge-control bg-chip px-3.5 py-2 text-sm text-muted hover:bg-chip-hover hover:text-body sm:min-h-[36px]") { v =>
+        v.attr("for", id)
+        v.text(label)
+    }
+}
+
+priv fn record_count(value: str, shown: u64, total: u64, mut v: web.View<web.Empty>) {
+    v.span { v =>
+        v.attr("data-count", value)
+        v.text("Showing ${shown} of ${total} records")
+    }
+}
+
+priv fn projects_page(css: str, js: str) -> str {
+    let head = projects_head(css, js)
+    let projects = archive_projects()
+    let commissioned = 0u64
+    let personal = 0u64
+    let internship = 0u64
+    for i in 0..projects.len() {
+        match projects[i].category {
+            .Commissioned => commissioned += 1u64,
+            .Personal => personal += 1u64,
+            .Internship => internship += 1u64,
+        }
+    }
+    let total = projects.len()
+
+    web.page(head) { v =>
+        skip_link(mut v)
+        v.main_el(id: "main", class: "min-h-[100dvh] bg-page text-body px-4 py-8 sm:px-8 sm:py-16 font-text") { v =>
+            v.div(class: "mx-auto max-w-6xl space-y-10") { v =>
+                v.div { v =>
+                    v.link("/#projects", class: "press group inline-flex min-h-11 cursor-pointer items-center gap-2 text-sm text-muted hover:text-accent-hover sm:min-h-0") { v =>
+                        v.attr("data-return", "")
+                        icon("arrow-left", "size-4 transition-transform group-hover:-translate-x-1", mut v)
+                        v.span { v => v.text("Return to Overview") }
+                    }
+                }
+
+                v.div(class: "border-b border-edge pb-4") { v =>
+                    v.h1(class: "font-display text-3xl sm:text-4xl text-ink uppercase tracking-wide") { v =>
+                        v.text("Projects Archive")
+                    }
+                }
+
+                v.el("fieldset", class: "relative flex flex-wrap items-center gap-2") { v =>
+                    v.el("legend", class: "sr-only") { v => v.text("Filter projects by category") }
+                    v.div(class: "flex items-center gap-1.5 text-sm text-subtle mr-2", decorative: true) { v =>
+                        icon("filter", "size-3.5", mut v)
+                        v.span { v => v.text("Filter:") }
+                    }
+                    filter_chip("all", "All", true, mut v)
+                    filter_chip("commissioned", "Commissioned", false, mut v)
+                    filter_chip("personal", "Personal", false, mut v)
+                    filter_chip("internship", "Internship", false, mut v)
+                    v.span(class: "w-full text-sm text-subtle sm:ml-auto sm:w-auto", role: "status") { v =>
+                        record_count("all", total, total, mut v)
+                        record_count("commissioned", commissioned, total, mut v)
+                        record_count("personal", personal, total, mut v)
+                        record_count("internship", internship, total, mut v)
+                    }
+                }
+
+                v.div(class: "project-grid grid grid-cols-1 md:grid-cols-2 gap-5 sm:gap-6") { v =>
+                    for i in 0..projects.len() {
+                        project_card(projects[i], "h2", mut v)
+                    }
+                }
+            }
+        }
+    }
+}

@@ -1,0 +1,482 @@
+/// The home page: hero, work, projects, skills, education, certifications,
+/// GitHub activity and involvement, between the shared header and footer.
+namespace site
+
+priv const PORTRAIT_SRCSET: str = "/img/profile-128.webp 128w, /img/profile-680.webp 680w"
+// Identical on both frames, so whichever is hidden resolves to the same file.
+priv const PORTRAIT_SIZES: str = "(min-width: 1024px) 340px, 64px"
+
+priv fn home_page(css: str, js: str, wasm: str, contributions: ContributionData) -> str {
+    let head = home_head(css, js)
+    web.page(head) { v =>
+        skip_link(mut v)
+        site_header(wasm, mut v)
+        v.main_el(id: "main") { v =>
+            hero_section(mut v)
+            work_section(mut v)
+            projects_section(mut v)
+            skills_section(mut v)
+            education_section(mut v)
+            certifications_section(mut v)
+            github_section(contributions, mut v)
+            involvement_section(mut v)
+        }
+        site_footer(mut v)
+        email_dialog(wasm, mut v)
+    }
+}
+
+priv fn section_heading(title: str, mut v: web.View<web.Empty>) {
+    v.div(class: "border-b border-edge pb-4") { v =>
+        v.h2(class: "font-display text-2xl sm:text-3xl text-ink uppercase tracking-wide") { v => v.text(title) }
+    }
+}
+
+priv fn portrait_image(mut v: web.View<web.Empty>) {
+    v.el("img", class: "absolute inset-0 size-full object-cover object-top") { v =>
+        v.attr("src", "/img/profile-680.webp")
+        v.attr("srcset", PORTRAIT_SRCSET)
+        v.attr("sizes", PORTRAIT_SIZES)
+        v.attr("alt", profile().name)
+        v.attr("width", "680")
+        v.attr("height", "680")
+        v.attr("loading", "eager")
+        v.attr("fetchpriority", "high")
+    }
+}
+
+priv fn aura(mut v: web.View<web.Empty>) {
+    v.div(class: "aura rounded-sm", decorative: true) { v =>
+        v.span { _v => () }
+        v.span { _v => () }
+    }
+}
+
+priv fn reticle(class: str, mut v: web.View<web.Empty>) {
+    v.div(class: class, decorative: true) { _v => () }
+}
+
+priv fn external_link(url: str, icon_name: str, label: str, mut v: web.View<web.Empty>) {
+    let name = "${label} Profile"
+    v.link(url, class: "press inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-sm px-2 py-1 text-sm font-medium text-body hover:bg-chip/60 hover:text-accent-hover sm:min-h-0", label: name, title: name) { v =>
+        v.attr("target", "_blank")
+        v.attr("rel", "noopener noreferrer")
+        icon(icon_name, "size-4", mut v)
+        v.span { v => v.text(label) }
+    }
+}
+
+priv fn hero_section(mut v: web.View<web.Empty>) {
+    let p = profile()
+    let mailto = "mailto:${p.email}"
+    v.section(id: "hero", class: "relative w-full border-b border-edge/80 bg-page pt-12 sm:pt-20 pb-16 sm:pb-24") { v =>
+        v.div(class: "mx-auto max-w-6xl px-4 sm:px-8") { v =>
+            v.div(class: "grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center") { v =>
+                v.div(class: "lg:col-span-7 space-y-6 font-text") { v =>
+                    v.div(class: "inline-flex items-center gap-2 rounded-sm border border-accent/40 bg-accent-deep/20 px-3.5 py-1.5 text-sm shadow-[0_0_12px_var(--accent-glow)]") { v =>
+                        v.span(class: "font-bold uppercase tracking-wider animate-text-shimmer") { v => v.text(p.status) }
+                    }
+
+                    v.div(class: "flex items-center gap-3.5 sm:gap-5 lg:block min-w-0") { v =>
+                        v.div(class: "lg:hidden relative h-16 w-16 shrink-0 rounded-sm border border-edge bg-surface p-1 shadow-md") { v =>
+                            aura(mut v)
+                            v.div(class: "relative z-[1] h-full w-full overflow-hidden rounded-sm bg-page/60") { v =>
+                                portrait_image(mut v)
+                                reticle("pointer-events-none absolute top-1 left-1 h-2 w-2 border-t-2 border-l-2 border-accent-hover z-10", mut v)
+                                reticle("pointer-events-none absolute top-1 right-1 h-2 w-2 border-t-2 border-r-2 border-accent-hover z-10", mut v)
+                                reticle("pointer-events-none absolute bottom-1 left-1 h-2 w-2 border-b-2 border-l-2 border-accent-hover z-10", mut v)
+                                reticle("pointer-events-none absolute bottom-1 right-1 h-2 w-2 border-b-2 border-r-2 border-accent-hover z-10", mut v)
+                            }
+                        }
+
+                        v.h1(class: "font-display text-3xl sm:text-4xl lg:text-6xl text-ink uppercase tracking-wide leading-tight lg:leading-none min-w-0") { v =>
+                            v.text(p.headline)
+                        }
+                    }
+
+                    v.p(class: "text-xs sm:text-base text-copy max-w-xl leading-normal sm:leading-relaxed") { v => v.text(p.bio) }
+
+                    v.div(class: "pt-1 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-muted") { v =>
+                        v.div(class: "flex flex-wrap items-center gap-2") { v =>
+                            v.link(mailto, class: "press group inline-flex min-h-11 cursor-pointer items-center gap-1.5 font-medium text-body hover:text-accent-hover sm:min-h-0") { v =>
+                                icon("mail", "size-4 text-subtle group-hover:text-accent-hover", mut v)
+                                v.span { v => v.text(p.email) }
+                            }
+                            v.span(class: "js-only inline-flex") { v =>
+                                v.aria(.Live(.Polite))
+                                v.el("button", class: "press inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center rounded-sm border border-edge-control px-2 text-xs text-muted hover:bg-chip-hover hover:text-ink sm:min-h-0 sm:min-w-0 sm:py-0.5") { v =>
+                                    v.attr("type", "button")
+                                    v.tap(.Copy { text: p.email.clone(), done: "Copied" })
+                                    v.text("Copy")
+                                }
+                            }
+                        }
+                        external_link(p.github, "github", "GitHub", mut v)
+                        external_link(p.linkedin, "linkedin", "LinkedIn", mut v)
+                    }
+
+                    v.div(class: "pt-2 flex flex-wrap items-center gap-3") { v =>
+                        email_button(
+                            "Quick Email",
+                            "size-4 text-on-accent",
+                            "inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-sm bg-accent px-5 py-2.5 text-sm font-bold text-on-accent shadow-sm hover:bg-accent-hover btn-accent sm:min-h-0",
+                            mut v,
+                        )
+                        v.link("/resume%20for%20site.pdf", class: "press inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-sm border border-edge-strong bg-chip/60 px-5 py-2.5 text-sm text-copy hover:bg-chip-hover/80 hover:text-ink sm:min-h-0") { v =>
+                            v.attr("target", "_blank")
+                            v.attr("rel", "noopener noreferrer")
+                            icon("file-text", "size-4 text-accent-hover", mut v)
+                            v.span { v => v.text("Get Resume") }
+                        }
+                    }
+                }
+
+                v.div(class: "hidden lg:flex lg:col-span-5 justify-center") { v =>
+                    v.div(class: "relative w-full max-w-[320px] sm:max-w-[340px] rounded-sm border border-edge bg-surface p-3 shadow-2xl") { v =>
+                        aura(mut v)
+                        v.div(class: "relative z-[1] aspect-4/5 w-full overflow-hidden rounded-sm border border-edge bg-page/60") { v =>
+                            portrait_image(mut v)
+                            reticle("pointer-events-none absolute top-2 left-2 h-3 w-3 border-t-2 border-l-2 border-accent/50 z-10", mut v)
+                            reticle("pointer-events-none absolute top-2 right-2 h-3 w-3 border-t-2 border-r-2 border-accent/50 z-10", mut v)
+                            reticle("pointer-events-none absolute bottom-2 left-2 h-3 w-3 border-b-2 border-l-2 border-accent/50 z-10", mut v)
+                            reticle("pointer-events-none absolute bottom-2 right-2 h-3 w-3 border-b-2 border-r-2 border-accent/50 z-10", mut v)
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+priv fn bullet(text: str, dot_class: str, mut v: web.View<web.Empty>) {
+    v.span(class: dot_class, decorative: true) { _v => () }
+    v.span { v => v.text(text) }
+}
+
+priv fn bullet_list(bullets: [str], class: str, dot_class: str, mut v: web.View<web.Empty>) {
+    v.ul(class: class) { v =>
+        for i in 0..bullets.len() {
+            v.li(class: "flex items-start gap-2.5 leading-normal sm:leading-relaxed") { v =>
+                bullet(bullets[i], dot_class, mut v)
+            }
+        }
+    }
+}
+
+/// The current role is always visible and swaps between its summary and full
+/// bullets with the ledger; historical roles live inside the ledger.
+priv fn role_card(role: WorkRole, current: bool, mut v: web.View<web.Empty>) {
+    v.div(class: "relative space-y-4") { v =>
+        // Rail node, centred over the 1px rail border.
+        let node_class = if current {
+            "absolute -left-[29.5px] sm:-left-[37.5px] top-6 h-2.5 w-2.5 bg-accent-hover shadow-[0_0_8px_color-mix(in_srgb,var(--accent-hover)_50%,transparent)]"
+        } else {
+            "absolute -left-[28.5px] sm:-left-[36.5px] top-6 h-2 w-2 bg-page border border-edge-strong"
+        }
+        v.div(class: node_class, decorative: true) { _v => () }
+
+        v.div(class: "rounded-sm border border-edge bg-surface p-4 sm:p-6 lg:p-7 space-y-4 hover:border-edge-strong transition-colors shadow-sm") { v =>
+            v.div(class: "flex flex-row flex-wrap sm:flex-nowrap items-start sm:items-baseline justify-between gap-2 border-b border-edge pb-2.5 sm:pb-3") { v =>
+                v.div { v =>
+                    v.h3(class: "font-text font-bold text-base sm:text-lg text-ink") { v => v.text(role.role) }
+                    v.div(class: "text-sm text-muted mt-0.5 flex items-center gap-1.5") { v =>
+                        let briefcase_class = if current { "size-4 text-accent-hover" } else { "size-4 text-muted" }
+                        icon("briefcase", briefcase_class, mut v)
+                        v.span(class: "text-body font-bold") { v => v.text(role.company) }
+                    }
+                }
+                v.div(class: "flex flex-wrap items-center gap-3 text-sm text-subtle") { v =>
+                    v.div(class: "flex items-center gap-1") { v =>
+                        icon("calendar", "size-3.5 text-muted", mut v)
+                        v.span(class: "text-copy") { v => v.text(role.period) }
+                    }
+                    v.div(class: "flex items-center gap-1") { v =>
+                        icon("map-pin", "size-3.5 text-muted", mut v)
+                        v.span { v => v.text(role.location) }
+                    }
+                }
+            }
+
+            if current {
+                let dot = "h-1.5 w-1.5 rounded-full bg-accent-hover mt-1.5 shrink-0"
+                v.div(class: "text-xs sm:text-sm text-copy") { v =>
+                    v.div(class: "role-summary flex items-start gap-2.5 leading-normal sm:leading-relaxed py-1 text-body") { v =>
+                        if role.summary_bullet is .Some(text) {
+                            bullet(text, dot, mut v)
+                        } else {
+                            bullet(role.bullets[0], dot, mut v)
+                        }
+                    }
+                    bullet_list(role.bullets, "role-bullets space-y-2 sm:space-y-2.5", dot, mut v)
+                }
+            } else {
+                bullet_list(role.bullets, "space-y-2 sm:space-y-2.5 text-xs sm:text-sm text-copy", "h-1.5 w-1.5 rounded-full bg-faint mt-1.5 shrink-0", mut v)
+            }
+        }
+    }
+}
+
+priv fn work_section(mut v: web.View<web.Empty>) {
+    let roles = work_experience()
+    v.section(id: "work", class: "w-full border-b border-edge/80 bg-page py-10 sm:py-16 lg:py-24") { v =>
+        v.div(class: "mx-auto max-w-6xl px-4 sm:px-8 space-y-10 font-text") { v =>
+            section_heading("Work Experience", mut v)
+            v.div(class: "work-ledger") { v =>
+                v.div(class: "relative pl-6 sm:pl-8 border-l border-edge") { v =>
+                    role_card(roles[0], true, mut v)
+                }
+                // The negative margin keeps the rail nodes inside the clipped details content.
+                v.el("details", class: "career-details mt-14 -mx-2") { v =>
+                    v.el("summary", class: "press mx-auto flex min-h-[44px] w-fit max-w-[calc(100%-1rem)] cursor-pointer items-center rounded-sm bg-accent px-5 py-2.5 text-center text-sm font-bold text-on-accent shadow-sm hover:bg-accent-hover btn-accent") { v =>
+                        v.span(class: "when-closed inline-flex items-center gap-2") { v =>
+                            v.span { v => v.text("Expand Full Career Ledger (${roles.len()} Roles Total)") }
+                            icon("chevron-down", "size-4 text-on-accent", mut v)
+                        }
+                        v.span(class: "when-open items-center gap-2") { v =>
+                            v.span { v => v.text("Collapse to Current Role") }
+                            icon("chevron-up", "size-4 text-on-accent", mut v)
+                        }
+                    }
+                    v.div(class: "px-2 pt-8") { v =>
+                        v.div(class: "relative pl-6 sm:pl-8 border-l border-edge space-y-8") { v =>
+                            for i in 1..roles.len() { role_card(roles[i], false, mut v) }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+priv fn projects_section(mut v: web.View<web.Empty>) {
+    let flagship = flagship_projects()
+    let archive_count = archive_projects().len()
+    v.section(id: "projects", class: "w-full border-b border-edge/80 bg-page py-10 sm:py-16 lg:py-24") { v =>
+        v.div(class: "mx-auto max-w-6xl px-4 sm:px-8 space-y-12") { v =>
+            v.div(class: "border-b border-edge pb-4 font-text") { v =>
+                v.h2(class: "font-display text-2xl sm:text-3xl text-ink uppercase tracking-wide") { v => v.text("Projects") }
+            }
+            v.div(class: "project-grid grid grid-cols-1 md:grid-cols-2 gap-5 sm:gap-6") { v =>
+                for i in 0..flagship.len() { project_card(flagship[i], "h3", mut v) }
+            }
+            v.div(class: "pt-4 flex justify-center font-text") { v =>
+                v.link("/projects", class: "press inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-sm bg-accent px-6 py-3 text-sm font-bold text-on-accent shadow-sm hover:bg-accent-hover btn-accent") { v =>
+                    v.span { v => v.text("View Complete Project Archive (${archive_count} Projects)") }
+                    icon("arrow-right", "size-4 text-on-accent", mut v)
+                }
+            }
+        }
+    }
+}
+
+priv fn skills_section(mut v: web.View<web.Empty>) {
+    let categories = skill_categories()
+    v.section(id: "skills", class: "w-full border-b border-edge/80 bg-page py-10 sm:py-16 lg:py-24") { v =>
+        v.div(class: "mx-auto max-w-6xl px-4 sm:px-8 space-y-10 font-text") { v =>
+            section_heading("Tech Stack", mut v)
+            v.div(class: "rounded-sm border border-edge bg-surface p-4 sm:p-6 lg:p-7 divide-y divide-edge/70") { v =>
+                for i in 0..categories.len() {
+                    v.div(class: "py-2.5 sm:py-4 first:pt-0 last:pb-0 flex flex-col sm:flex-row sm:items-baseline justify-between gap-1.5 sm:gap-4 lg:gap-3") { v =>
+                        v.div(class: "flex items-center gap-2 lg:gap-2.5 shrink-0 sm:min-w-[200px] lg:min-w-[250px]") { v =>
+                            icon(categories[i].icon, "size-4 text-accent-hover", mut v)
+                            v.span(class: "font-display text-sm sm:text-base text-body uppercase tracking-wide") { v =>
+                                v.text("[${categories[i].title}]")
+                            }
+                        }
+                        v.div(class: "flex flex-wrap items-center gap-1.5 sm:gap-2") { v =>
+                            for j in 0..categories[i].skills.len() {
+                                v.span(class: "rounded-sm border border-edge bg-chip px-2 py-0.5 sm:px-2.5 sm:py-1 text-xs sm:text-sm text-copy hover:border-edge-strong hover:text-ink transition-colors") { v =>
+                                    v.text(categories[i].skills[j])
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+priv fn education_section(mut v: web.View<web.Empty>) {
+    let items = education()
+    if items.len() == 0u64 { return }
+    v.section(id: "education", class: "w-full border-b border-edge/80 bg-page py-10 sm:py-16 lg:py-24") { v =>
+        v.div(class: "mx-auto max-w-6xl px-4 sm:px-8 space-y-10 font-text") { v =>
+            section_heading("Education", mut v)
+            v.div { v =>
+                v.div(class: "rounded-sm border border-edge bg-surface p-4 sm:p-6 lg:p-8 space-y-5 hover:border-edge-strong transition-colors") { v =>
+                    v.div(class: "flex flex-col sm:flex-row sm:items-baseline justify-between gap-3 border-b border-edge pb-4") { v =>
+                        v.div { v =>
+                            v.div(class: "flex items-center gap-2 text-accent-hover") { v =>
+                                icon("graduation-cap", "size-4", mut v)
+                                v.span(class: "text-sm font-bold text-muted") { v => v.text(items[0].institution) }
+                            }
+                            v.h3(class: "font-text font-bold text-base sm:text-lg text-ink mt-1") { v => v.text(items[0].degree) }
+                        }
+                        v.div(class: "flex flex-wrap items-center gap-4 text-sm text-subtle") { v =>
+                            v.div(class: "flex items-center gap-1.5") { v =>
+                                icon("calendar", "size-3.5 text-muted", mut v)
+                                v.span(class: "text-copy") { v => v.text(items[0].period) }
+                            }
+                            v.div(class: "flex items-center gap-1.5 text-xs text-muted") { v =>
+                                icon("map-pin", "size-3.5 text-muted", mut v)
+                                v.span { v => v.text(items[0].location) }
+                            }
+                        }
+                    }
+                    if items[0].honors is .Some(honors) {
+                        v.div(class: "inline-block rounded-sm border border-accent/30 bg-accent/10 px-2.5 py-1 text-xs text-accent-soft font-bold") { v =>
+                            v.text(honors)
+                        }
+                    }
+                    v.ul(class: "space-y-2 sm:space-y-2.5 text-xs sm:text-sm text-copy leading-normal sm:leading-relaxed pt-1") { v =>
+                        for i in 0..items[0].details.len() {
+                            v.li(class: "flex items-start gap-2.5") { v =>
+                                icon("check-circle-2", "size-4 text-accent-hover mt-0.5 shrink-0", mut v)
+                                v.span { v => v.text(items[0].details[i]) }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+priv fn certification_link(url: str, label: str, mut v: web.View<web.Empty>) {
+    v.link(url, class: "press group inline-flex min-h-11 cursor-pointer items-center gap-1.5 text-xs font-bold text-accent-hover hover:text-accent-soft sm:min-h-0") { v =>
+        v.attr("target", "_blank")
+        v.attr("rel", "noopener noreferrer")
+        v.span { v => v.text(label) }
+        icon("arrow-up-right", "size-3.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5", mut v)
+    }
+}
+
+priv fn certification_card(cert: CertificationItem, mut v: web.View<web.Empty>) {
+    let featured = cert.gallery_images.len() > 0u64
+    let card_class = if featured {
+        "rounded-sm border border-edge bg-surface p-4 sm:p-5 lg:p-6 flex flex-col justify-between space-y-5 hover:border-edge-strong transition-colors shadow-sm md:col-span-6"
+    } else {
+        "rounded-sm border border-edge bg-surface p-4 sm:p-5 lg:p-6 flex flex-col justify-between space-y-5 hover:border-edge-strong transition-colors shadow-sm md:col-span-3"
+    }
+    v.div(class: card_class) { v =>
+        v.div(class: "space-y-4") { v =>
+            v.div(class: "flex items-start justify-between gap-3") { v =>
+                v.div(class: "relative h-14 w-14 shrink-0 overflow-hidden rounded-sm border border-edge bg-scrim/60 light:bg-field p-1.5 flex items-center justify-center") { v =>
+                    v.el("img", class: "absolute inset-0 size-full object-contain p-1") { v =>
+                        v.attr("src", "/img/thumb/${cert.badge_stem}.webp")
+                        v.attr("alt", cert.title)
+                        v.attr("width", "56")
+                        v.attr("height", "56")
+                        v.attr("loading", "lazy")
+                        v.attr("decoding", "async")
+                    }
+                }
+                v.div(class: "text-right text-xs text-subtle font-text") { v =>
+                    v.div { v => v.text(cert.year) }
+                    if cert.verified {
+                        v.div(class: "text-[11px] text-accent-hover font-bold mt-0.5") { v => v.text("VERIFIED") }
+                    }
+                }
+            }
+
+            v.div(class: "space-y-1") { v =>
+                v.div(class: "text-xs text-muted font-bold uppercase tracking-wider") { v => v.text(cert.issuer) }
+                v.h3(class: "font-text font-bold text-base sm:text-lg text-ink") { v => v.text(cert.title) }
+            }
+
+            if cert.honors is .Some(honors) {
+                v.div(class: "inline-block rounded-sm border border-accent/30 bg-accent/10 px-2.5 py-0.5 text-xs text-accent-soft font-bold") { v =>
+                    v.text(honors)
+                }
+            }
+
+            if cert.earner is .Some(earner) {
+                v.div(class: "flex items-center gap-1.5 text-xs text-muted pt-1") { v =>
+                    icon("check-circle-2", "size-3.5 text-accent-hover shrink-0", mut v)
+                    v.span { v => v.text("Issued to: ${earner}") }
+                }
+            }
+
+            if featured {
+                v.div(class: "pt-2 border-t border-edge/80") { v =>
+                    let label = if cert.gallery_label is .Some(text) { text.clone() } else { cert.title.clone() }
+                    gallery(cert.id, label, cert.gallery_images, mut v)
+                }
+            }
+        }
+
+        v.div(class: "pt-3 border-t border-edge/80") { v =>
+            let label = if cert.action_label is .Some(text) { text.clone() } else { "See More" }
+            if cert.verify_url is .Some(url) {
+                certification_link(url, label, mut v)
+            } else if cert.more_url is .Some(url) {
+                certification_link(url, label, mut v)
+            } else {
+                v.span(class: "text-xs text-subtle") { v => v.text("Official Institutional Credential") }
+            }
+        }
+    }
+}
+
+priv fn certifications_section(mut v: web.View<web.Empty>) {
+    let certs = certifications()
+    if certs.len() == 0u64 { return }
+    v.section(id: "certifications", class: "w-full border-b border-edge/80 bg-page py-10 sm:py-16 lg:py-24") { v =>
+        v.div(class: "mx-auto max-w-6xl px-4 sm:px-8 space-y-10 font-text") { v =>
+            section_heading("Certifications", mut v)
+            v.div(class: "grid grid-cols-1 md:grid-cols-6 gap-6") { v =>
+                for i in 0..certs.len() { certification_card(certs[i], mut v) }
+            }
+        }
+    }
+}
+
+priv fn involvement_icon(id: str) -> str {
+    match id {
+        "celestial-carabaos" => "disc-3",
+        "the-masirams" => "radio",
+        _ => "music",
+    }
+}
+
+priv fn involvement_section(mut v: web.View<web.Empty>) {
+    let items = involvement()
+    if items.len() == 0u64 { return }
+    v.section(id: "involvement", class: "w-full border-b border-edge/80 bg-page py-10 sm:py-16 lg:py-24") { v =>
+        v.div(class: "mx-auto max-w-6xl px-4 sm:px-8 space-y-12 font-text") { v =>
+            v.div(class: "space-y-2 border-b border-edge pb-4") { v =>
+                v.h2(class: "font-display text-2xl sm:text-3xl text-ink uppercase tracking-wide") { v => v.text("Other Involvement") }
+            }
+            v.div(class: "space-y-8") { v =>
+                for i in 0..items.len() {
+                    v.div(class: "rounded-sm border border-edge bg-surface p-4 sm:p-6 lg:p-8 space-y-6 hover:border-edge-strong transition-colors shadow-sm") { v =>
+                        v.div(class: "flex flex-col sm:flex-row sm:items-baseline justify-between gap-3 border-b border-edge pb-4") { v =>
+                            v.div { v =>
+                                v.div(class: "flex items-center gap-2.5") { v =>
+                                    icon(involvement_icon(items[i].id), "size-5 text-accent-hover", mut v)
+                                    v.h3(class: "font-text font-bold text-base sm:text-lg text-ink") { v => v.text(items[i].organization) }
+                                }
+                                v.div(class: "text-sm text-accent-hover font-bold mt-1") { v => v.text(items[i].role) }
+                            }
+                            v.div(class: "flex items-center gap-1.5 text-xs sm:text-sm text-muted") { v =>
+                                icon("calendar", "size-3.5 text-subtle", mut v)
+                                v.span { v => v.text(items[i].period) }
+                            }
+                        }
+
+                        v.p(class: "text-xs sm:text-sm text-copy leading-normal sm:leading-relaxed max-w-3xl") { v =>
+                            v.text(items[i].description)
+                        }
+
+                        if items[i].gallery.len() > 0u64 {
+                            v.div(class: "space-y-2 pt-3 border-t border-edge/80") { v =>
+                                gallery(items[i].id, items[i].gallery_label, items[i].gallery, mut v)
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

@@ -110,8 +110,6 @@ priv fn github_section(data: ContributionData, mut v: web.View<web.Empty>) {
                         }
                     }
                 } else {
-                    let total = "${contribution_number(data.total)} contributions in the last year."
-                    v.el("span", class: "sr-only") { v => v.text(total) }
                     v.div(class: "flex items-center justify-between border-b border-edge/80 pb-2 text-sm text-muted") { v =>
                         v.div(class: "flex items-center gap-2") { v =>
                             icon("activity", "size-4 text-accent-hover", mut v)
@@ -133,20 +131,23 @@ priv fn github_section(data: ContributionData, mut v: web.View<web.Empty>) {
                             v.div(class: "text-center font-bold text-body") { v => v.text("${month_name(month.month)} ${contribution_number(month.total)}") }
                         }
                     }
-                    v.el("table", class: "sr-only") { v =>
-                        v.el("caption") { v => v.text("Monthly contributions for the displayed 364 days") }
-                        v.el("thead") { v => v.el("tr") { v =>
-                            v.el("th") { v => v.text("Month") }
-                            v.el("th") { v => v.text("Contributions") }
-                        } }
-                        v.el("tbody") { v =>
-                            for month in months {
-                                v.el("tr") { v =>
-                                    v.el("th") { v =>
-                                        v.attr("scope", "row")
-                                        v.text("${month_name(month.month)} ${month.month[0u64..4u64]}")
+                    // A table ignores the 1px width of sr-only, so a wrapper hides it.
+                    v.div(class: "sr-only") { v =>
+                        v.el("table") { v =>
+                            v.el("caption") { v => v.text("Monthly contributions for the displayed 364 days") }
+                            v.el("thead") { v => v.el("tr") { v =>
+                                v.el("th") { v => v.text("Month") }
+                                v.el("th") { v => v.text("Contributions") }
+                            } }
+                            v.el("tbody") { v =>
+                                for month in months {
+                                    v.el("tr") { v =>
+                                        v.el("th") { v =>
+                                            v.attr("scope", "row")
+                                            v.text("${month_name(month.month)} ${month.month[0u64..4u64]}")
+                                        }
+                                        v.el("td") { v => v.text(contribution_number(month.total)) }
                                     }
-                                    v.el("td") { v => v.text(contribution_number(month.total)) }
                                 }
                             }
                         }
