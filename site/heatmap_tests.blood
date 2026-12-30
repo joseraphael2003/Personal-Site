@@ -1,0 +1,50 @@
+namespace site
+
+priv fn fixture_day(move date: str, count: f64, level: f64) -> ContributionDay {
+    ContributionDay { date, count, level }
+}
+
+test "integer contribution counts keep their normal display" {
+    assert contribution_number(2.0) == "2"
+    assert contribution_number(2.5) == "2.5"
+}
+
+test "heat levels clamp to the complete five-level range" {
+    assert clamped_level(-4.0) == 0u8
+    assert clamped_level(0.0) == 0u8
+    assert clamped_level(2.8) == 2u8
+    assert clamped_level(4.0) == 4u8
+    assert clamped_level(9.0) == 4u8
+
+}
+
+test "recent calendar includes only the newest 364 days" {
+    let days = Vec.new<ContributionDay>()
+    for i in 0u64..400u64 {
+        days.push(fixture_day("2025-01-01", i.to_f64(), 0.0))
+    }
+    let recent = recent_days(days)
+    assert recent.len() == 364u64
+    assert recent[0].count == 36.0
+    assert recent[363].count == 399.0
+}
+
+test "monthly totals combine dates across year boundaries" {
+    let days = Vec.new<ContributionDay>()
+    days.push(fixture_day("2025-12-30", 2.0, 1.0))
+    days.push(fixture_day("2025-12-31", 3.0, 1.0))
+    days.push(fixture_day("2026-01-01", 7.0, 2.0))
+    days.push(fixture_day("2026-01-02", 11.0, 2.0))
+    let months = monthly_totals(days)
+    assert months.len() == 2u64
+    assert months[0].month == "2025-12"
+    assert months[0].total == 5.0
+    assert months[1].month == "2026-01"
+    assert months[1].total == 18.0
+}
+
+test "empty activity has no days or monthly groups" {
+    let days = Vec.new<ContributionDay>()
+    assert recent_days(Vec.new<ContributionDay>()).len() == 0u64
+    assert monthly_totals(days).len() == 0u64
+}

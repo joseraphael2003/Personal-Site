@@ -1,0 +1,167 @@
+namespace site
+
+@derive(std.Json) priv struct ContributionDay {
+    date: str
+    count: f64
+    level: f64
+}
+
+@derive(std.Json) priv struct ContributionData {
+    total: f64
+    contributions: Vec<ContributionDay>
+}
+
+priv struct MonthTotal {
+    month: str
+    total: f64
+}
+
+priv fn contribution_number(value: f64) -> str {
+    if std.f64.trunc(value) == value {
+        let text: str = ""
+        text.push_i64(value.to_i64())
+        text
+    } else {
+        std.json.encode(value)
+    }
+}
+
+priv fn clamped_level(level: f64) -> u8 {
+    if !std.f64.is_finite(level) { return 0u8 }
+    let value = std.f64.trunc(level)
+    if value < 0.0 { 0u8 } else if value > 4.0 { 4u8 } else { value.to_u8() }
+}
+
+priv fn recent_days(days: Vec<ContributionDay>) -> Vec<ContributionDay> {
+    let start = if days.len() > 364u64 { days.len() - 364u64 } else { 0u64 }
+    let out = Vec.new<ContributionDay>()
+    for i in start..days.len() { out.push(days[i].clone()) }
+    out
+}
+
+priv fn monthly_totals(days: Vec<ContributionDay>) -> Vec<MonthTotal> {
+    let months = Vec.new<MonthTotal>()
+    for day in days {
+        let key = day.date[0u64..7u64].clone()
+        if months.len() > 0u64 && months[months.len() - 1u64].month == key {
+            let last = months.len() - 1u64
+            months[last].total += day.count
+        } else {
+            months.push(MonthTotal { month: key, total: day.count })
+        }
+    }
+    let start = if months.len() > 12u64 { months.len() - 12u64 } else { 0u64 }
+    let out = Vec.new<MonthTotal>()
+    for i in start..months.len() { out.push(months[i].clone()) }
+    out
+}
+
+/// Short month name for a `YYYY-MM` key.
+priv fn month_name(key: str) -> str {
+    match key[5u64..7u64] {
+        "01" => "Jan", "02" => "Feb", "03" => "Mar", "04" => "Apr", "05" => "May", "06" => "Jun",
+        "07" => "Jul", "08" => "Aug", "09" => "Sep", "10" => "Oct", "11" => "Nov", _ => "Dec",
+    }
+}
+
+priv fn render_day(day: ContributionDay, mut v: web.View<web.Empty>) {
+    let title = "${contribution_number(day.count)} contributions on ${day.date}"
+    match clamped_level(day.level) {
+        0u8 => v.el("div", class: "h-2.5 w-2.5 rounded-[1px] bg-heat-0 hover:outline-1 hover:outline-edge-strong") { v => v.attr("title", title) },
+        1u8 => v.el("div", class: "h-2.5 w-2.5 rounded-[1px] bg-heat-1 hover:outline-1 hover:outline-edge-strong") { v => v.attr("title", title) },
+        2u8 => v.el("div", class: "h-2.5 w-2.5 rounded-[1px] bg-heat-2 hover:outline-1 hover:outline-edge-strong") { v => v.attr("title", title) },
+        3u8 => v.el("div", class: "h-2.5 w-2.5 rounded-[1px] bg-heat-3 hover:outline-1 hover:outline-edge-strong") { v => v.attr("title", title) },
+        _ => v.el("div", class: "h-2.5 w-2.5 rounded-[1px] bg-heat-4 hover:outline-1 hover:outline-edge-strong") { v => v.attr("title", title) },
+    }
+}
+
+priv fn github_section(data: ContributionData, mut v: web.View<web.Empty>) {
+    let days = recent_days(data.contributions)
+    let months = monthly_totals(days)
+    v.section(id: "github", class: "w-full border-b border-edge/80 bg-page py-16 font-text sm:py-24") { v =>
+        v.div(class: "mx-auto max-w-6xl space-y-8 px-4 sm:px-8") { v =>
+            v.div(class: "flex flex-col justify-between gap-2 border-b border-edge pb-4 sm:flex-row sm:items-baseline") { v =>
+                v.h2(class: "font-display text-2xl uppercase tracking-wide text-ink sm:text-3xl") { v => v.text("GitHub Contribution Stream") }
+                v.el("a", class: "inline-flex items-center gap-1.5 text-sm text-muted transition-colors hover:text-accent-hover") { v =>
+                    v.attr("href", profile().github)
+                    v.attr("target", "_blank")
+                    v.attr("rel", "noopener noreferrer")
+                    icon("github", "size-4", mut v)
+                    v.span { v => v.text("github.com/joseraphael2003") }
+                    icon("arrow-up-right", "size-3.5", mut v)
+                }
+            }
+            v.div(class: "space-y-5 rounded-sm border border-edge bg-surface p-5 sm:p-7") { v =>
+                if days.len() == 0u64 {
+                    v.div(class: "space-y-3 rounded-sm border border-edge bg-page p-6 text-center") { v =>
+                        v.div(class: "flex items-center justify-center gap-2 text-sm text-muted") { v =>
+                            icon("alert-circle", "size-4 text-subtle", mut v)
+                            v.span { v => v.text("GitHub activity feed currently offline.") }
+                        }
+                        v.p(class: "mx-auto max-w-md text-sm text-subtle") { v => v.text("Live commits and daily public repository contributions can be inspected directly on GitHub.") }
+                        v.div(class: "pt-2") { v =>
+                            v.el("a", class: "inline-flex items-center gap-1.5 rounded-sm border border-edge-strong bg-chip px-4 py-2 text-sm font-bold text-accent-hover transition-colors hover:bg-chip-hover") { v =>
+                                v.attr("href", profile().github)
+                                v.attr("target", "_blank")
+                                v.attr("rel", "noopener noreferrer")
+                                v.span { v => v.text("View Profile on GitHub") }
+                                icon("arrow-up-right", "size-4", mut v)
+                            }
+                        }
+                    }
+                } else {
+                    let total = "${contribution_number(data.total)} contributions in the last year."
+                    v.el("span", class: "sr-only") { v => v.text(total) }
+                    v.div(class: "flex items-center justify-between border-b border-edge/80 pb-2 text-sm text-muted") { v =>
+                        v.div(class: "flex items-center gap-2") { v =>
+                            icon("activity", "size-4 text-accent-hover", mut v)
+                            v.span(class: "font-bold text-body") { v => v.text(contribution_number(data.total)) }
+                            v.span { v => v.text("contributions in rolling 12 months") }
+                        }
+                        v.div(class: "hidden text-xs text-subtle sm:block") { v => v.text("ROLLING 52-WEEK CALENDAR") }
+                    }
+                    v.el("div", class: "flex flex-row-reverse overflow-x-auto pb-2 pr-1", role: "region", label: "GitHub contributions for the last 52 weeks", tab: .Yes) { v =>
+                        v.div(class: "grid w-full min-w-[720px] shrink-0 grid-flow-col grid-rows-7 gap-1") { v =>
+                            v.attr("aria-hidden", "true")
+                            for day in days {
+                                render_day(day, mut v)
+                            }
+                        }
+                    }
+                    v.div(class: "grid grid-cols-3 gap-2 border-t border-edge/60 pt-3 text-xs text-subtle sm:grid-cols-6 lg:grid-cols-12") { v =>
+                        for month in months {
+                            v.div(class: "text-center font-bold text-body") { v => v.text("${month_name(month.month)} ${contribution_number(month.total)}") }
+                        }
+                    }
+                    v.el("table", class: "sr-only") { v =>
+                        v.el("caption") { v => v.text("Monthly contributions for the displayed 364 days") }
+                        v.el("thead") { v => v.el("tr") { v =>
+                            v.el("th") { v => v.text("Month") }
+                            v.el("th") { v => v.text("Contributions") }
+                        } }
+                        v.el("tbody") { v =>
+                            for month in months {
+                                v.el("tr") { v =>
+                                    v.el("th") { v =>
+                                        v.attr("scope", "row")
+                                        v.text("${month_name(month.month)} ${month.month[0u64..4u64]}")
+                                    }
+                                    v.el("td") { v => v.text(contribution_number(month.total)) }
+                                }
+                            }
+                        }
+                    }
+                    v.div(class: "flex items-center justify-end gap-1.5 border-t border-edge/60 pt-2 text-xs text-subtle") { v =>
+                        v.span { v => v.text("Less") }
+                        v.div(class: "h-2 w-2 rounded-[1px] bg-heat-0") { _v => () }
+                        v.div(class: "h-2 w-2 rounded-[1px] bg-heat-1") { _v => () }
+                        v.div(class: "h-2 w-2 rounded-[1px] bg-heat-2") { _v => () }
+                        v.div(class: "h-2 w-2 rounded-[1px] bg-heat-3") { _v => () }
+                        v.div(class: "h-2 w-2 rounded-[1px] bg-heat-4") { _v => () }
+                        v.span { v => v.text("More") }
+                    }
+                }
+            }
+        }
+    }
+}
