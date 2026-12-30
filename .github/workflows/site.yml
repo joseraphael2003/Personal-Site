@@ -1,0 +1,42 @@
+name: site
+
+on:
+  push:
+    branches: [blood]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: site-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+      VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+      VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+
+      - name: Install clang and lld
+        run: |
+          sudo apt-get update -qq
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends clang lld
+
+      - run: bash scripts/setup.sh
+      - run: bash scripts/build.sh
+      - run: bash scripts/vercel-output.sh
+
+      - name: Deploy preview
+        run: |
+          if [ -z "$VERCEL_TOKEN" ] || [ -z "$VERCEL_ORG_ID" ] || [ -z "$VERCEL_PROJECT_ID" ]; then
+            echo "::notice::Preview skipped: VERCEL_TOKEN, VERCEL_ORG_ID and VERCEL_PROJECT_ID are not all set."
+            exit 0
+          fi
+          npx --yes vercel@69.11.0 deploy --prebuilt --token "$VERCEL_TOKEN"
