@@ -31,11 +31,12 @@ priv fn thumbnail(id: str, index: u64, item: GalleryItem, mut v: web.View<web.Em
         v.attr("command", "show-modal")
         v.attr("commandfor", dialog_id)
         v.el("img", class: "block aspect-video w-32 bg-chip object-cover sm:w-40 lg:w-44") { v =>
+            // Before `src`: `site.js` clones this, and a clone fetches as soon as `src` is copied.
+            v.attr("loading", "lazy")
             v.attr("src", thumb_url(item))
             v.attr("alt", item.caption)
             v.attr("width", "${item.thumb_width}")
             v.attr("height", "${item.thumb_height}")
-            v.attr("loading", "lazy")
             v.attr("decoding", "async")
         }
     }
