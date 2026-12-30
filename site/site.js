@@ -178,3 +178,45 @@ emailDialog?.addEventListener("close", () => {
   const active = document.activeElement;
   if (active === document.body || emailDialog.contains(active)) document.getElementById("menu-toggle")?.focus();
 });
+
+// Nav highlight: marks the section crossing the upper part of the viewport.
+const navLinks = [...document.querySelectorAll('.site-header a[href^="#"]')];
+if (navLinks.length) {
+  const ids = [...new Set(navLinks.map((a) => a.hash.slice(1)))];
+  const sections = ids.map((id) => document.getElementById(id)).filter(Boolean);
+  let current = "";
+  let shown = "";
+  const render = () => {
+    const atBottom = innerHeight + scrollY >= document.documentElement.scrollHeight - 90;
+    const id = atBottom ? ids.at(-1) : current;
+    if (id === shown) return;
+    shown = id;
+    for (const a of navLinks) {
+      if (a.hash === `#${id}`) a.setAttribute("aria-current", "location");
+      else a.removeAttribute("aria-current");
+    }
+  };
+  const observer = new IntersectionObserver((entries) => {
+    for (const { target, isIntersecting, boundingClientRect } of entries) {
+      if (isIntersecting) current = target.id;
+      // Back above the first section: the hero has no nav link.
+      else if (target === sections[0] && current === target.id && boundingClientRect.top > 0) current = "";
+    }
+    render();
+  }, { rootMargin: "-20% 0px -60% 0px" });
+  for (const section of sections) observer.observe(section);
+  addEventListener("scroll", render, { passive: true });
+}
+
+// Return link: go back when the visitor came from home, which restores their scroll position.
+const returnLink = document.querySelector("[data-return]");
+returnLink?.addEventListener("click", (e) => {
+  if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+  const from = document.referrer && new URL(document.referrer);
+  if (!from || from.origin !== location.origin || from.pathname !== "/" || history.length < 2) return;
+  e.preventDefault();
+  // If the browser had nowhere to go back to, follow the link instead of doing nothing.
+  const fallback = setTimeout(() => { location.href = returnLink.href; }, 300);
+  addEventListener("pagehide", () => clearTimeout(fallback), { once: true });
+  history.back();
+});

@@ -1,0 +1,112 @@
+/// Page `<head>` metadata builders for `/`, `/projects`, and `/404.html`.
+namespace site
+
+priv const ORIGIN: str = "https://jrdichoso.vercel.app"
+
+priv const HEAD_SCRIPT: str = r#"(()=>{const r=document.documentElement,A=["emerald","cyan","violet","amber","rose"],g=k=>{try{return localStorage.getItem(k)}catch{}},s=(n,v)=>{r.setAttribute("data-"+n,v);try{localStorage.setItem("portfolio-"+n,v)}catch{}};if(g("portfolio-theme")==="light")r.setAttribute("data-theme","light");const a=g("portfolio-accent");if(A.includes(a))r.setAttribute("data-accent",a);document.addEventListener("click",e=>{const b=e.target.closest?.("[data-toggle=theme],[data-cycle=accent]");if(!b)return;if(b.dataset.cycle)return s("accent",A[(A.indexOf(r.getAttribute("data-accent")||A[0])+1)%A.length]);const f=()=>s("theme",r.getAttribute("data-theme")==="light"?"dark":"light");document.startViewTransition&&!matchMedia("(prefers-reduced-motion: reduce)").matches?document.startViewTransition(f):f()})})()"#
+
+priv const PERSON_JSON_LD: str = r#"{"@context":"https://schema.org","@type":"Person","name":"Jose Raphael V. Dichoso","url":"https://jrdichoso.vercel.app","jobTitle":"Freelance Full-Stack Developer & Automation Specialist","sameAs":["https://github.com/joseraphael2003","https://www.linkedin.com/in/jdichoso2003/"]}"#
+
+priv fn push_common_head_tags(mut more: Vec<web.Tag>) {
+    more.push(web.Tag { kind: "script", attrs: [], body: HEAD_SCRIPT })
+    more.push(
+        web.Tag.link("preload", "/fonts/dotgothic16-latin-400.woff2")
+            .attr("as", "font")
+            .attr("type", "font/woff2")
+            .attr("crossorigin", "")
+    )
+    more.push(
+        web.Tag.link("preload", "/fonts/space-mono-latin-400.woff2")
+            .attr("as", "font")
+            .attr("type", "font/woff2")
+            .attr("crossorigin", "")
+    )
+}
+
+priv struct SocialMeta {
+    url: str
+    og_title: str
+    og_desc: str
+    tw_title: str
+    tw_desc: str
+}
+
+priv fn push_social_tags(mut more: Vec<web.Tag>, m: SocialMeta) {
+    let og_image = "${ORIGIN}/profile.png"
+    more.push(web.Tag.link("canonical", m.url))
+    more.push(web.Tag.meta("og:title", m.og_title))
+    more.push(web.Tag.meta("og:description", m.og_desc))
+    more.push(web.Tag.meta("og:url", m.url))
+    more.push(web.Tag.meta("og:site_name", "Jose Raphael V. Dichoso"))
+    more.push(web.Tag.meta("og:locale", "en_US"))
+    more.push(web.Tag.meta("og:image", og_image))
+    more.push(web.Tag.meta("og:image:width", "1254"))
+    more.push(web.Tag.meta("og:image:height", "1254"))
+    more.push(web.Tag.meta("og:image:alt", "Jose Raphael V. Dichoso"))
+    more.push(web.Tag.meta("og:type", "website"))
+    more.push(web.Tag.meta("twitter:card", "summary_large_image"))
+    more.push(web.Tag.meta("twitter:title", m.tw_title))
+    more.push(web.Tag.meta("twitter:description", m.tw_desc))
+    more.push(web.Tag.meta("twitter:image", og_image))
+}
+
+priv fn push_runtime_tags(mut more: Vec<web.Tag>, js: str) {
+    more.push(web.Tag { kind: "script", attrs: [("defer", ""), ("src", js.clone())], body: "" })
+    more.push(web.Tag { kind: "script", attrs: [("defer", ""), ("src", "/_vercel/insights/script.js")], body: "" })
+    more.push(web.Tag { kind: "script", attrs: [("defer", ""), ("src", "/_vercel/speed-insights/script.js")], body: "" })
+    more.push(web.Tag { kind: "noscript", attrs: [], body: "<style>.js-only{display:none!important}</style>" })
+}
+
+priv fn home_head(css: str, js: str) -> web.Head {
+    let more: Vec<web.Tag> = []
+    push_common_head_tags(mut more)
+    push_social_tags(mut more, SocialMeta {
+        url: "${ORIGIN}/",
+        og_title: "Jose Raphael V. Dichoso | Portfolio",
+        og_desc: "Freelance Full-Stack Developer and Computer Engineering student. Building autonomous automation pipelines and web systems.",
+        tw_title: "Jose Raphael V. Dichoso | Portfolio",
+        tw_desc: "Freelance Full-Stack Developer and Computer Engineering student.",
+    })
+    more.push(web.Tag { kind: "script", attrs: [("type", "application/ld+json")], body: PERSON_JSON_LD })
+    push_runtime_tags(mut more, js)
+    web.Head {
+        title: "Jose Raphael V. Dichoso | Portfolio",
+        description: "Freelance Full-Stack Developer and Computer Engineering student at Ateneo de Naga University. Building autonomous automation pipelines and web systems.",
+        icon: "/favicon.ico",
+        styles: css,
+        more: move more,
+    }
+}
+
+priv fn projects_head(css: str, js: str) -> web.Head {
+    let more: Vec<web.Tag> = []
+    push_common_head_tags(mut more)
+    push_social_tags(mut more, SocialMeta {
+        url: "${ORIGIN}/projects",
+        og_title: "Projects Archive | Jose Raphael V. Dichoso",
+        og_desc: "Complete archive of software, automation systems, and engineering projects by Jose Raphael V. Dichoso.",
+        tw_title: "Projects Archive | Jose Raphael V. Dichoso",
+        tw_desc: "Complete archive of software, automation systems, and engineering projects by Jose Raphael V. Dichoso.",
+    })
+    push_runtime_tags(mut more, js)
+    web.Head {
+        title: "Projects Archive | Jose Raphael V. Dichoso",
+        description: "Complete archive of software, automation systems, and engineering projects by Jose Raphael V. Dichoso.",
+        icon: "/favicon.ico",
+        styles: css,
+        more: move more,
+    }
+}
+
+priv fn not_found_head(css: str) -> web.Head {
+    let more: Vec<web.Tag> = []
+    push_common_head_tags(mut more)
+    web.Head {
+        title: "Page Not Found | Jose Raphael V. Dichoso",
+        description: "The page you are looking for does not exist.",
+        icon: "/favicon.ico",
+        styles: css,
+        noindex: true,
+        more: move more,
+    }
+}

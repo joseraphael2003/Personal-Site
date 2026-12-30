@@ -1,0 +1,265 @@
+/// Inline SVG icons from lucide-react v0.563.0 (ISC License).
+/// Only the icons used by this portfolio are included.
+///
+/// ISC License
+/// Copyright (c) for portions of Lucide are held by Cole Bemis 2013-2026 as part
+/// of Feather (MIT). All other copyright (c) for Lucide are held by Lucide
+/// Contributors 2026.
+///
+/// Permission to use, copy, modify, and/or distribute this software for any
+/// purpose with or without fee is hereby granted, provided that the above
+/// copyright notice and this permission notice appear in all copies.
+///
+/// THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES
+/// WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF
+/// MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR
+/// ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES
+/// WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN
+/// ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
+/// OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+namespace site
+
+priv fn svg_path(mut v: web.View<web.Empty>, d: str) {
+    v.el("path") { v => v.attr("d", d) }
+}
+
+priv struct SvgRect {
+    x: view str
+    y: view str
+    w: view str
+    h: view str
+    rx: view str = ""
+}
+
+priv fn svg_rect(mut v: web.View<web.Empty>, r: SvgRect) {
+    v.el("rect") { v =>
+        v.attr("x", r.x)
+        v.attr("y", r.y)
+        v.attr("width", r.w)
+        v.attr("height", r.h)
+        if !r.rx.is_empty() { v.attr("rx", r.rx) }
+    }
+}
+
+priv fn svg_circle(mut v: web.View<web.Empty>, cx: str, cy: str, r: str) {
+    v.el("circle") { v =>
+        v.attr("cx", cx)
+        v.attr("cy", cy)
+        v.attr("r", r)
+    }
+}
+
+/// Renders a Lucide 0.563.0 icon as an `aria-hidden` inline `<svg>`.
+/// Supported names (kebab-case):
+/// activity, alert-circle, arrow-left, arrow-right, arrow-up-right, award, bot,
+/// briefcase, calendar, check, check-circle-2, chevron-down, chevron-up,
+/// circuit-board, copy, cpu, database, disc-3, external-link, file-text, filter,
+/// github, graduation-cap, linkedin, loader-2, mail, map-pin, menu, moon, music,
+/// radio, send, sun, terminal, wrench, x.
+priv fn icon(name: str, class: str, mut v: web.View<web.Empty>) {
+    v.el("svg", class: class, decorative: true) { v =>
+        v.attr("xmlns", "http://www.w3.org/2000/svg")
+        v.attr("width", "24")
+        v.attr("height", "24")
+        v.attr("viewBox", "0 0 24 24")
+        v.attr("fill", "none")
+        v.attr("stroke", "currentColor")
+        v.attr("stroke-width", "2")
+        v.attr("stroke-linecap", "round")
+        v.attr("stroke-linejoin", "round")
+        match name {
+            "activity" => {
+                svg_path(mut v, "M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2")
+            },
+            "alert-circle" => {
+                svg_circle(mut v, "12", "12", "10")
+                v.el("line") { v => v.attr("x1", "12"); v.attr("y1", "8"); v.attr("x2", "12"); v.attr("y2", "12") }
+                v.el("line") { v => v.attr("x1", "12"); v.attr("y1", "16"); v.attr("x2", "12.01"); v.attr("y2", "16") }
+            },
+            "arrow-left" => {
+                svg_path(mut v, "m12 19-7-7 7-7")
+                svg_path(mut v, "M19 12H5")
+            },
+            "arrow-right" => {
+                svg_path(mut v, "M5 12h14")
+                svg_path(mut v, "m12 5 7 7-7 7")
+            },
+            "arrow-up-right" => {
+                svg_path(mut v, "M7 7h10v10")
+                svg_path(mut v, "M7 17 17 7")
+            },
+            "award" => {
+                svg_path(mut v, "m15.477 12.89 1.515 8.526a.5.5 0 0 1-.81.47l-3.58-2.687a1 1 0 0 0-1.197 0l-3.586 2.686a.5.5 0 0 1-.81-.469l1.514-8.526")
+                svg_circle(mut v, "12", "8", "6")
+            },
+            "bot" | "Bot" => {
+                svg_path(mut v, "M12 8V4H8")
+                svg_rect(mut v, SvgRect { x: "4", y: "8", w: "16", h: "12", rx: "2" })
+                svg_path(mut v, "M2 14h2")
+                svg_path(mut v, "M20 14h2")
+                svg_path(mut v, "M15 13v2")
+                svg_path(mut v, "M9 13v2")
+            },
+            "briefcase" => {
+                svg_path(mut v, "M16 20V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16")
+                svg_rect(mut v, SvgRect { x: "2", y: "6", w: "20", h: "14", rx: "2" })
+            },
+            "calendar" => {
+                svg_path(mut v, "M8 2v4")
+                svg_path(mut v, "M16 2v4")
+                svg_rect(mut v, SvgRect { x: "3", y: "4", w: "18", h: "18", rx: "2" })
+                svg_path(mut v, "M3 10h18")
+            },
+            "check" => {
+                svg_path(mut v, "M20 6 9 17l-5-5")
+            },
+            "check-circle-2" => {
+                svg_circle(mut v, "12", "12", "10")
+                svg_path(mut v, "m9 12 2 2 4-4")
+            },
+            "chevron-down" => {
+                svg_path(mut v, "m6 9 6 6 6-6")
+            },
+            "chevron-up" => {
+                svg_path(mut v, "m18 15-6-6-6 6")
+            },
+            "circuit-board" | "CircuitBoard" => {
+                svg_rect(mut v, SvgRect { x: "3", y: "3", w: "18", h: "18", rx: "2" })
+                svg_path(mut v, "M11 9h4a2 2 0 0 0 2-2V3")
+                svg_circle(mut v, "9", "9", "2")
+                svg_path(mut v, "M7 21v-4a2 2 0 0 1 2-2h4")
+                svg_circle(mut v, "15", "15", "2")
+            },
+            "copy" => {
+                v.el("rect") { v =>
+                    v.attr("width", "14")
+                    v.attr("height", "14")
+                    v.attr("x", "8")
+                    v.attr("y", "8")
+                    v.attr("rx", "2")
+                    v.attr("ry", "2")
+                }
+                svg_path(mut v, "M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2")
+            },
+            "cpu" | "Cpu" => {
+                svg_path(mut v, "M12 20v2")
+                svg_path(mut v, "M12 2v2")
+                svg_path(mut v, "M17 20v2")
+                svg_path(mut v, "M17 2v2")
+                svg_path(mut v, "M2 12h2")
+                svg_path(mut v, "M2 17h2")
+                svg_path(mut v, "M2 7h2")
+                svg_path(mut v, "M20 12h2")
+                svg_path(mut v, "M20 17h2")
+                svg_path(mut v, "M20 7h2")
+                svg_path(mut v, "M7 20v2")
+                svg_path(mut v, "M7 2v2")
+                svg_rect(mut v, SvgRect { x: "4", y: "4", w: "16", h: "16", rx: "2" })
+                svg_rect(mut v, SvgRect { x: "8", y: "8", w: "8", h: "8", rx: "1" })
+            },
+            "database" | "Database" => {
+                v.el("ellipse") { v =>
+                    v.attr("cx", "12")
+                    v.attr("cy", "5")
+                    v.attr("rx", "9")
+                    v.attr("ry", "3")
+                }
+                svg_path(mut v, "M3 5V19A9 3 0 0 0 21 19V5")
+                svg_path(mut v, "M3 12A9 3 0 0 0 21 12")
+            },
+            "disc-3" => {
+                svg_circle(mut v, "12", "12", "10")
+                svg_path(mut v, "M6 12c0-1.7.7-3.2 1.8-4.2")
+                svg_circle(mut v, "12", "12", "2")
+                svg_path(mut v, "M18 12c0 1.7-.7 3.2-1.8 4.2")
+            },
+            "external-link" => {
+                svg_path(mut v, "M15 3h6v6")
+                svg_path(mut v, "M10 14 21 3")
+                svg_path(mut v, "M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6")
+            },
+            "file-text" => {
+                svg_path(mut v, "M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z")
+                svg_path(mut v, "M14 2v5a1 1 0 0 0 1 1h5")
+                svg_path(mut v, "M10 9H8")
+                svg_path(mut v, "M16 13H8")
+                svg_path(mut v, "M16 17H8")
+            },
+            "filter" => {
+                svg_path(mut v, "M10 20a1 1 0 0 0 .553.895l2 1A1 1 0 0 0 14 21v-7a2 2 0 0 1 .517-1.341L21.74 4.67A1 1 0 0 0 21 3H3a1 1 0 0 0-.742 1.67l7.225 7.989A2 2 0 0 1 10 14z")
+            },
+            "github" => {
+                svg_path(mut v, "M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4")
+                svg_path(mut v, "M9 18c-4.51 2-5-2-7-2")
+            },
+            "graduation-cap" => {
+                svg_path(mut v, "M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z")
+                svg_path(mut v, "M22 10v6")
+                svg_path(mut v, "M6 12.5V16a6 3 0 0 0 12 0v-3.5")
+            },
+            "linkedin" => {
+                svg_path(mut v, "M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z")
+                svg_rect(mut v, SvgRect { x: "2", y: "9", w: "4", h: "12" })
+                svg_circle(mut v, "4", "4", "2")
+            },
+            "loader-2" => {
+                svg_path(mut v, "M21 12a9 9 0 1 1-6.219-8.56")
+            },
+            "mail" => {
+                svg_path(mut v, "m22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7")
+                svg_rect(mut v, SvgRect { x: "2", y: "4", w: "20", h: "16", rx: "2" })
+            },
+            "map-pin" => {
+                svg_path(mut v, "M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0")
+                svg_circle(mut v, "12", "10", "3")
+            },
+            "menu" => {
+                svg_path(mut v, "M4 5h16")
+                svg_path(mut v, "M4 12h16")
+                svg_path(mut v, "M4 19h16")
+            },
+            "moon" => {
+                svg_path(mut v, "M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401")
+            },
+            "music" => {
+                svg_path(mut v, "M9 18V5l12-2v13")
+                svg_circle(mut v, "6", "18", "3")
+                svg_circle(mut v, "18", "16", "3")
+            },
+            "radio" => {
+                svg_path(mut v, "M16.247 7.761a6 6 0 0 1 0 8.478")
+                svg_path(mut v, "M19.075 4.933a10 10 0 0 1 0 14.134")
+                svg_path(mut v, "M4.925 19.067a10 10 0 0 1 0-14.134")
+                svg_path(mut v, "M7.753 16.239a6 6 0 0 1 0-8.478")
+                svg_circle(mut v, "12", "12", "2")
+            },
+            "send" => {
+                svg_path(mut v, "M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z")
+                svg_path(mut v, "m21.854 2.147-10.94 10.939")
+            },
+            "sun" => {
+                svg_circle(mut v, "12", "12", "4")
+                svg_path(mut v, "M12 2v2")
+                svg_path(mut v, "M12 20v2")
+                svg_path(mut v, "m4.93 4.93 1.41 1.41")
+                svg_path(mut v, "m17.66 17.66 1.41 1.41")
+                svg_path(mut v, "M2 12h2")
+                svg_path(mut v, "M20 12h2")
+                svg_path(mut v, "m6.34 17.66-1.41 1.41")
+                svg_path(mut v, "m19.07 4.93-1.41 1.41")
+            },
+            "terminal" | "Terminal" => {
+                svg_path(mut v, "M12 19h8")
+                svg_path(mut v, "m4 17 6-6-6-6")
+            },
+            "wrench" | "Wrench" => {
+                svg_path(mut v, "M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.106-3.105c.32-.322.863-.22.983.218a6 6 0 0 1-8.259 7.057l-7.91 7.91a1 1 0 0 1-2.999-3l7.91-7.91a6 6 0 0 1 7.057-8.259c.438.12.54.662.219.984z")
+            },
+            "x" => {
+                svg_path(mut v, "M18 6 6 18")
+                svg_path(mut v, "m6 6 12 12")
+            },
+            _ => (),
+        }
+    }
+}

@@ -1,23 +1,14 @@
 /// Builds the portfolio into the directory given as the first argument.
 namespace site
 
-priv const HEAD_SCRIPT: str = r#"(()=>{const r=document.documentElement,A=["emerald","cyan","violet","amber","rose"],g=k=>{try{return localStorage.getItem(k)}catch{}},s=(n,v)=>{r.setAttribute("data-"+n,v);try{localStorage.setItem("portfolio-"+n,v)}catch{}};if(g("portfolio-theme")==="light")r.setAttribute("data-theme","light");const a=g("portfolio-accent");if(A.includes(a))r.setAttribute("data-accent",a);document.addEventListener("click",e=>{const b=e.target.closest?.("[data-toggle=theme],[data-cycle=accent]");if(!b)return;if(b.dataset.cycle)return s("accent",A[(A.indexOf(r.getAttribute("data-accent")||A[0])+1)%A.length]);const f=()=>s("theme",r.getAttribute("data-theme")==="light"?"dark":"light");document.startViewTransition&&!matchMedia("(prefers-reduced-motion: reduce)").matches?document.startViewTransition(f):f()})})()"#
-
 priv const CAPTIONS: [str; 5] = ["MuBrew Mobile Dashboard", "Brew Ratio Calculator", "Extraction Timer & Graph", "Bean Inventory Logging", "Historical Brew Log"]
 
 priv fn trial_page(css: str, js: str, wasm: str) -> str {
-    let more: Vec<web.Tag> = []
-    more.push(web.Tag { kind: "script", attrs: [], body: HEAD_SCRIPT })
-    more.push(web.Tag { kind: "script", attrs: [("defer", ""), ("src", js.clone())] })
-    let head = web.Head { title: "Jose Raphael V. Dichoso | Portfolio", icon: "data:,", styles: css, more: move more }
+    let head = home_head(css, js)
     web.page(head) { v =>
-        v.header(class: "site-header sticky top-0 z-40 border-b border-edge") { v =>
-            v.div(class: "flex h-14 items-center justify-between px-4") { v =>
-                v.span(class: "font-display text-lg") { v => v.text("Jose Raphael V. Dichoso") }
-                v.div(class: "lg:hidden") { v => v.island(islands.menu.part(), src: wasm) }
-            }
-        }
-        v.main_el(class: "mx-auto max-w-3xl space-y-8 px-4 py-8 font-text") { v =>
+        skip_link(mut v)
+        site_header(wasm, mut v)
+        v.main_el(id: "main", class: "mx-auto max-w-3xl space-y-8 px-4 py-8 font-text") { v =>
             v.div(class: "relative w-[340px] rounded-sm border border-edge p-3") { v =>
                 v.div(class: "aura", decorative: true) { v =>
                     v.span { _v => () }
@@ -27,12 +18,12 @@ priv fn trial_page(css: str, js: str, wasm: str) -> str {
                     v.leaf_img("/profile.png", "Jose Raphael V. Dichoso", "size-full object-cover object-top")
                 }
             }
-            v.el("button", id: "open-email", class: "btn-accent rounded-sm bg-accent px-5 py-2.5 text-sm font-bold text-on-accent") { v =>
-                v.attr("type", "button")
-                v.attr("command", "show-modal")
-                v.attr("commandfor", "email-modal")
-                v.text("Quick Email")
-            }
+            email_button(
+                "Quick Email",
+                "size-4 text-on-accent",
+                "btn-accent inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-sm bg-accent px-5 py-2.5 text-sm font-bold text-on-accent hover:bg-accent-hover",
+                mut v,
+            )
             v.section(id: "work", class: "min-h-screen") { v => v.h2 { v => v.text("Work") } }
             v.div(id: "marquee-trial", class: "marquee", role: "region", label: "MuBrew screenshots", tab: .Yes) { v =>
                 v.attr("data-marquee", "")
@@ -54,7 +45,6 @@ priv fn trial_page(css: str, js: str, wasm: str) -> str {
                 v.text("Pause")
             }
             v.section(id: "skills", class: "min-h-40 border border-edge") { v => v.h2 { v => v.text("Skills") } }
-            v.section(id: "contact", class: "min-h-screen") { v => v.h2 { v => v.text("Contact") } }
         }
         for i in 0..CAPTIONS.len() {
             let id = "lb-mubrew-${i}"
@@ -69,14 +59,19 @@ priv fn trial_page(css: str, js: str, wasm: str) -> str {
                 }
             }
         }
-        v.el("dialog", id: "email-modal", class: "modal max-h-[92dvh] w-full max-w-[min(90vw,680px)] overflow-y-auto rounded-sm border border-edge-strong bg-raised p-5 font-text text-body shadow-2xl") { v =>
-            v.attr("closedby", "any")
-            v.attr("aria-labelledby", "email-title")
-            v.div(class: "mb-5 flex items-center justify-between border-b border-edge pb-3.5") { v =>
-                v.h2(id: "email-title", class: "font-display text-lg uppercase tracking-wide text-ink") { v => v.text("Quick Email") }
-                v.close_button("email-modal")
+        site_footer(mut v)
+        email_dialog(wasm, mut v)
+    }
+}
+
+priv fn projects_stub_page(css: str, js: str) -> str {
+    let head = projects_head(css, js)
+    web.page(head) { v =>
+        skip_link(mut v)
+        v.main_el(id: "main", class: "mx-auto max-w-6xl px-4 py-12 font-text sm:px-8") { v =>
+            v.h1(class: "font-display text-3xl sm:text-4xl text-ink uppercase tracking-wide") { v =>
+                v.text("Projects Archive")
             }
-            v.island(islands.contact.part(), src: wasm)
         }
     }
 }
@@ -114,6 +109,8 @@ priv fn run_build() -> () needs { std.sys.Fs, std.sys.Stdio, std.sys.Env } fails
     let js = site.add_asset("site.js", "site/site.js")?
     let wasm = site.add_asset("islands.wasm", "target/islands.wasm")?
     site.add_html("/", trial_page(css, js, wasm))
+    site.add_html("/projects", projects_stub_page(css, js))
+    site.add_html("/404.html", not_found_page(css), web_build.PageOptions { in_sitemap: false })
 
     let rep = site.build()?
     std.sys.Stdio.write_out(rep.format_table())?
