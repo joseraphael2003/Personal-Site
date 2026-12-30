@@ -5,6 +5,7 @@ Package {
     entry: "site.main"
     // .Env is needed for std.os.args() (output directory argument).
     caps: [.Fs, .Stdio, .Env]
+    test_caps: [.Fs]
     deps: [
         Dep { name: "web" }
         Dep { name: "islands" }

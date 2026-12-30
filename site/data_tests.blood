@@ -1,0 +1,42 @@
+/// Content and local image asset invariants.
+namespace site
+
+test "portfolio counts and project ids are stable" {
+    assert flagship_projects().len() == 7u64
+    assert archive_projects().len() == 10u64
+    assert work_experience().len() == 4u64
+    assert certifications().len() == 3u64
+    assert involvement().len() == 3u64
+    let archive = archive_projects()
+    for i in 0..archive.len() {
+        for j in i + 1u64..archive.len() {
+            assert archive[i].id != archive[j].id
+        }
+    }
+}
+
+test "gallery images and local credential badges exist" {
+    provide { std.sys.Host } {
+        let archive = archive_projects()
+        for project in archive {
+            for image in project.gallery_images {
+                assert std.sys.Fs.exists("public${thumb_url(image)}")?
+                assert std.sys.Fs.exists("public${full_url(image)}")?
+            }
+        }
+        for cert in certifications() {
+            assert std.sys.Fs.exists("public/img/full/${cert.badge_stem}.webp")?
+            assert std.sys.Fs.exists("public/img/thumb/${cert.badge_stem}.webp")?
+            for image in cert.gallery_images {
+                assert std.sys.Fs.exists("public${thumb_url(image)}")?
+                assert std.sys.Fs.exists("public${full_url(image)}")?
+            }
+        }
+        for item in involvement() {
+            for image in item.gallery {
+                assert std.sys.Fs.exists("public${thumb_url(image)}")?
+                assert std.sys.Fs.exists("public${full_url(image)}")?
+            }
+        }
+    }
+}

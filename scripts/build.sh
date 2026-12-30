@@ -9,6 +9,7 @@ blood() { .tools/blood/blood --db target/blood-store "$@"; }
 
 blood check --all-errors
 blood lint
+blood test --engine native site
 
 # web_build silently ships a page without its runtime when these are missing.
 for f in blood-boot blood-net blood-tap; do
