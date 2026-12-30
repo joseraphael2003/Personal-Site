@@ -1,0 +1,65 @@
+namespace islands.contact
+
+priv fn filled(gotcha: str = "") -> web.Form {
+    let f = web.Form.new()
+    f.set("name", " Alex Santos ")
+    f.set("email", "alex@example.com")
+    f.set("message", "Portfolio inquiry")
+    f.set("_gotcha", gotcha)
+    f
+}
+
+priv const FETCH: u8 = 1u8
+
+priv fn fetches(c: web.Cmds<Msg>) -> u64 {
+    let n: u64 = 0u64
+    for i in 0..c.host.len() { if c.host[i].kind == FETCH { n += 1u64 } }
+    n
+}
+
+test "submitting sends trimmed values once" {
+    let s = init(.{})
+    let c = web.Cmds.new<Msg>()
+    on(mut s, .Submit(filled()), mut c)
+    on(mut s, .Submit(filled()), mut c)
+    assert fetches(c) == 1u64
+    assert std.text.from_utf8_lossy(c.host[0].body) == "{\"name\":\"Alex Santos\",\"email\":\"alex@example.com\",\"message\":\"Portfolio inquiry\"}"
+}
+
+test "a filled honeypot looks sent but sends nothing" {
+    let s = init(.{})
+    let c = web.Cmds.new<Msg>()
+    on(mut s, .Submit(filled("bot")), mut c)
+    assert fetches(c) == 0u64
+    assert s.status == .Sent
+}
+
+test "a server error shows its message and keeps the draft" {
+    let s = init(.{})
+    let c = web.Cmds.new<Msg>()
+    on(mut s, .Submit(filled()), mut c)
+    on(mut s, .Replied(.Err(.Status(422u16, "{\"errors\":[{\"field\":\"email\",\"message\":\"Bad email\"}]}"))), mut c)
+    assert s.status == .Failed { text: "Bad email", field: "email" }
+    assert s.draft.message == "Portfolio inquiry"
+
+    on(mut s, .Reset, mut c)
+    assert s.status == .Idle
+    assert s.draft.message == "Portfolio inquiry"
+}
+
+test "an unreadable error body falls back to the email address" {
+    let s = init(.{})
+    let c = web.Cmds.new<Msg>()
+    on(mut s, .Submit(filled()), mut c)
+    on(mut s, .Replied(.Err(.Status(500u16, "<html>"))), mut c)
+    assert s.status == .Failed { text: FALLBACK_ERROR, field: "" }
+}
+
+test "success clears the draft" {
+    let s = init(.{})
+    let c = web.Cmds.new<Msg>()
+    on(mut s, .Submit(filled()), mut c)
+    on(mut s, .Replied(.Ok(.{})), mut c)
+    assert s.status == .Sent
+    assert s.draft == Draft {}
+}

@@ -1,9 +1,10 @@
 /// Mobile navigation drawer.
 namespace islands.menu
 
-@derive(Eq, Show, web.Wire)
+@derive(Copy, Eq, Show, web.Wire)
 pub struct State { pub open: bool }
 
+@derive(Copy)
 pub enum Msg {
     Toggle
     /// Escape or backdrop: focus goes back to the toggle.

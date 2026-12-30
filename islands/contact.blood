@@ -18,7 +18,8 @@ pub enum Status {
     Idle
     Sending
     Sent
-    Failed(str)
+    /// `field` is the input the server rejected, or empty.
+    Failed { text: str, field: str }
 }
 
 @derive(Eq, Show, web.Wire)
@@ -30,14 +31,25 @@ pub struct State {
 pub enum Msg {
     Submit(web.Form)
     Replied(Result<web.Reply, web.FetchErr>)
+    /// "Send Another": back to an empty form, focused.
+    Again
+    /// Sent by site.js when the dialog closes. Must not move focus: the page has it back.
     Reset
 }
 
 pub fn init(move _p: web.Empty) -> State { .{ draft: .{}, status: .Idle } }
 
-priv fn server_error(body: str) -> str fails { std.json.Bad } {
+/// Reads `key` from the first entry of Formspree's `errors` list.
+priv fn server_error(body: str, key: str) -> str fails { std.json.Bad } {
     let bytes = std.bytes.of_str(body)
-    std.json.Cursor.new(bytes).field("errors")?.index(0u64)?.field("message")?.as_str()?
+    std.json.Cursor.new(bytes).field("errors")?.index(0u64)?.field(key)?.as_str()?
+}
+
+priv fn fail_with(mut s: State, mut c: web.Cmds<Msg>, move text: str, move field: str) {
+    // Disabling the submit button dropped its focus.
+    let known = field == "name" || field == "email" || field == "message"
+    c.focus(c.child_id("form").child(if known { field.clone() } else { "submit" }))
+    s.status = .Failed { text: move text, field: if known { move field } else { "" } }
 }
 
 pub fn on(mut s: State, move m: Msg, mut c: web.Cmds<Msg>) {
@@ -66,15 +78,29 @@ pub fn on(mut s: State, move m: Msg, mut c: web.Cmds<Msg>) {
             c.focus(c.child_id("done").child("sent"))
         },
         .Replied(.Err(.Status(_, body))) => {
-            let text = server_error(body) ?? ""
-            s.status = .Failed(if text.is_empty() { FALLBACK_ERROR } else { text })
+            let text = server_error(body, "message") ?? ""
+            fail_with(mut s, mut c, if text.is_empty() { FALLBACK_ERROR.clone() } else { move text }, server_error(body, "field") ?? "")
         },
-        .Replied(.Err(_)) => { s.status = .Failed(NETWORK_ERROR) },
+        .Replied(.Err(_)) => fail_with(mut s, mut c, NETWORK_ERROR.clone(), ""),
+        .Again => {
+            s.status = .Idle
+            c.focus(c.child_id("form").child("name"))
+        },
         .Reset => { s.status = .Idle },
     }
 }
 
-priv fn field(id: str, name: str, label: str, value: str, kind: str, placeholder: str, off: bool, mut v: web.View<Msg>) {
+priv struct Field {
+    id: str
+    name: str
+    label: str
+    kind: str
+    placeholder: str
+}
+
+priv fn draw_field(f: Field, value: str, s: State, mut v: web.View<Msg>) {
+    let Field { id, name, label, kind, placeholder } = f
+    let off = s.status is .Sending
     v.div(class: "space-y-1.5") { v =>
         v.label(class: "block font-medium text-muted") { v =>
             v.attr("for", id)
@@ -87,8 +113,21 @@ priv fn field(id: str, name: str, label: str, value: str, kind: str, placeholder
             v.attr("required", "")
             v.attr("placeholder", placeholder)
             if kind != "area" { v.attr("autocomplete", name) }
+            if s.status is .Failed { field, .. } && field == name {
+                v.aria(.Invalid(true))
+                v.attr("aria-describedby", "contact-error")
+            }
             v.value(value)
         }
+    }
+}
+
+/// Invisible: site.js clicks it when the dialog closes, so an old result never reopens.
+priv fn reset_button(mut v: web.View<Msg>) {
+    v.el("button", key: "reset", hidden: true) { v =>
+        v.attr("type", "button")
+        v.attr("data-contact-reset", "")
+        v.on_click(.Reset)
     }
 }
 
@@ -99,7 +138,7 @@ pub fn draw(s: State, mut v: web.View<Msg>) {
     v.p(key: "status", class: "sr-only", role: "status") { v =>
         v.text(match s.status {
             .Sending => "Sending message",
-            .Failed(text) => text.clone(),
+            .Failed { text, .. } => text.clone(),
             _ => "",
         })
     }
@@ -117,8 +156,7 @@ pub fn draw(s: State, mut v: web.View<Msg>) {
             v.div(class: "flex items-center gap-3 pt-2") { v =>
                 v.el("button", key: "again", class: "min-h-11 cursor-pointer rounded-sm border border-edge-control bg-chip px-4 py-2 text-sm text-copy hover:bg-chip-hover hover:text-ink") { v =>
                     v.attr("type", "button")
-                    v.attr("data-contact-reset", "")
-                    v.on_click(.Reset)
+                    v.on_click(.Again)
                     v.text("Send Another")
                 }
                 v.el("button", key: "close", class: "min-h-11 cursor-pointer rounded-sm bg-accent px-4 py-2 text-sm font-bold text-on-accent hover:bg-accent-hover") { v =>
@@ -127,6 +165,7 @@ pub fn draw(s: State, mut v: web.View<Msg>) {
                     v.attr("commandfor", "email-modal")
                     v.text("Close")
                 }
+                reset_button(mut v)
             }
         }
         return
@@ -139,21 +178,16 @@ pub fn draw(s: State, mut v: web.View<Msg>) {
             v.attr("name", "_gotcha")
             v.attr("autocomplete", "off")
         }
-        if s.status is .Failed(text) {
-            v.div(key: "error", class: "flex items-start gap-2.5 rounded-sm border border-danger/30 bg-danger/10 p-3 text-danger") { v =>
+        if s.status is .Failed { text, .. } {
+            v.div(key: "error", id: "contact-error", class: "flex items-start gap-2.5 rounded-sm border border-danger/30 bg-danger/10 p-3 text-danger") { v =>
                 v.span(class: "icon icon-alert mt-0.5 size-4 shrink-0", decorative: true) { _v => () }
                 v.span(class: "leading-relaxed") { v => v.text(text) }
-                // Clicked by site.js when the dialog closes, so a stale error never reopens.
-                v.el("button", key: "clear", hidden: true) { v =>
-                    v.attr("type", "button")
-                    v.attr("data-contact-reset", "")
-                    v.on_click(.Reset)
-                }
+                reset_button(mut v)
             }
         }
-        field("modal-name", "name", "Your Name", s.draft.name, "text", "e.g. Alex Santos", sending, mut v)
-        field("modal-email", "email", "Your Email", s.draft.email, "email", "e.g. alex@example.com", sending, mut v)
-        field("modal-message", "message", "Project Scope / Inquiry", s.draft.message, "area", "Briefly describe your project, timeline, or question...", sending, mut v)
+        draw_field(.{ id: "modal-name", name: "name", label: "Your Name", kind: "text", placeholder: "e.g. Alex Santos" }, s.draft.name, s, mut v)
+        draw_field(.{ id: "modal-email", name: "email", label: "Your Email", kind: "email", placeholder: "e.g. alex@example.com" }, s.draft.email, s, mut v)
+        draw_field(.{ id: "modal-message", name: "message", label: "Project Scope / Inquiry", kind: "area", placeholder: "Briefly describe your project, timeline, or question..." }, s.draft.message, s, mut v)
         v.div(class: "flex justify-end border-t border-edge pt-2") { v =>
             v.el("button", key: "submit", class: "inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-sm bg-accent px-4 py-2 text-sm font-bold text-on-accent hover:bg-accent-hover disabled:opacity-60", disabled: sending) { v =>
                 v.attr("type", "submit")

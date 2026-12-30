@@ -9,7 +9,7 @@ blood() { .tools/blood/blood --db target/blood-store "$@"; }
 
 blood check --all-errors
 blood lint
-blood test --engine native site
+blood test --engine native site islands
 
 # Contribution data: live when the API answers with a complete year, else the committed snapshot.
 fetch_tmp=$(mktemp)
