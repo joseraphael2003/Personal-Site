@@ -3,61 +3,54 @@
 ## 1. Project Overview & Identity
 - **Owner**: Jose Raphael Dichoso (Computer Engineering student, Networks major)
 - **Purpose**: Modern developer portfolio showcasing software, hardware/electronics, and leadership background.
-- **Current State**: Single `main` branch, deployed to Vercel on push.
+- **Current State**: Blood-generated static site on the `blood` branch. Production (`main`) continues to run the Next.js version until cutover.
 
 ## 2. Agent Operating Principles
 - **Inform, Don't Block**: If a user request conflicts with stack choices, conventions, or architectural decisions in this document, briefly note the discrepancy and any relevant trade-offs, then follow the user's lead. The user's directive always overrides this document.
-- **Verification First**: Before claiming work is done, verify behavior (builds, type checks, lint, or runtime checks) rather than assuming code works.
+- **Verification First**: Before claiming work is done, verify behavior with the relevant build or focused runtime check.
 - **Keep It Lean**: Prefer minimal, focused solutions over speculative abstractions or unnecessary dependencies.
 
 ## 3. Tech Stack & Environment
-- **Framework**: Next.js 16 (App Router, Turbopack)
-- **UI / Styling**: React 19, Tailwind CSS v4 (`@tailwindcss/postcss`), Base UI (`@base-ui/react`), Lucide Icons, Framer Motion
-- **Typography**: `DotGothic16` (display/headings, `font-display`) + `Space Mono` (text and in-card titles, `font-text`), in both themes
-- **Database & Storage**: Neon Serverless PostgreSQL
-- **ORM / Query Layer**: Drizzle ORM (`drizzle-orm`, `drizzle-kit`, `pg`)
-- **Analytics**: Vercel Analytics & Speed Insights
-- **Runtime / Package Manager**: Node.js v22+ / npm
+- **Site generator**: Blood 0.0.26 with `blood-web` and Tailwind CSS 4.3.5; Blood generates the pages, markup, styles and runtime output.
+- **Interactive behavior**: WASM islands for the mobile menu and contact form. Hand-written browser JavaScript is allowed only for behavior Blood cannot provide, in `site/site.js` and the inline head script.
+- **Typography**: Self-hosted DotGothic16 and Space Mono.
+- **Analytics**: Vercel Analytics and Speed Insights scripts.
+- **Contribution data**: Fetched at build time, with committed `data/contributions.json` as the fallback. No database is used by the Blood site.
+- **Tools**: clang, wasm-ld, curl, git and jq; Bun only for the local preview server; ImageMagick only to regenerate images.
 
 ## 4. Directory Layout & Key Locations
-- `src/app/`: Next.js App Router pages, layout, and global styles (`globals.css`)
-- `src/components/`: Reusable UI elements, layout wrappers, and section components
-- `src/data/`: Static portfolio content (`portfolio.ts`) — the single source of truth for all visible copy
-- `src/db/`:
-  - `schema.ts`: Drizzle PostgreSQL schema definitions
-  - `queries.ts`: Typed data access functions
-  - `index.ts`: Database client connection (pg pool memoised on `globalThis`)
-- `src/lib/`: Shared pure helpers (`github-contributions.ts`, `motion.ts`)
-- `src/hooks/`: Reusable client hooks (`use-lightbox.ts`, `use-copy-email.ts`)
-- `public/`: Static assets (`projects/`, `certifications/`, `involvement/`, `profile.png`)
+- `site/`: Blood page, shell, head, styles, browser script, portfolio data and site tests.
+- `islands/`: Blood WASM UI islands and their tests.
+- `data/contributions.json`: committed fallback snapshot for GitHub contribution data.
+- `media/originals/`: source images; generated optimized images are in `public/img/`.
+- `scripts/`: pinned tool setup, build, image conversion and Vercel output packaging.
+- `public/`: deployed static assets, fonts, images, profile image and resume.
+- `.blood-web/`: pinned upstream web library; never patch it.
+- `.tools/`: locally installed pinned Blood and Tailwind executables.
 
 ## 5. Common Commands
-- `npm run dev` — Run development server
-- `npm run build` — Production build (Turbopack + TypeScript validation)
-- `npx tsc --noEmit` — Run TypeScript type-check
-- `npm run lint` — ESLint verification
-- `npm run db:push` — Push `src/db/schema.ts` to the database (drizzle-kit)
-- `npm run db:studio` — Open Drizzle Studio to inspect the database
-- `neon branches list` — View Neon database branches
+- `bash scripts/setup.sh` — install pinned local tools and fetch the pinned `blood-web` source.
+- `bash scripts/build.sh` — check, lint, test and build the site into `dist/`.
+- `bun .blood-web/js/serve.mjs dist 4173` — preview `dist/` at `http://localhost:4173`.
+- `bash scripts/images.sh` — regenerate optimized public images (requires ImageMagick).
+- `bash scripts/vercel-output.sh` — package an existing `dist/` as Vercel Build Output.
 
 ## 6. Coding & Architecture Conventions
-- **Server vs Client Components**: Prefer Server Components by default; isolate `"use client"` to interactive islands (animations, interactive cards, modals).
-- **Styling**: Use Tailwind CSS v4 utility classes. Avoid arbitrary inline styles unless dynamic positioning is strictly required. Use semantic colour tokens (`bg-page`, `text-ink`, `border-edge`, …) and the `light:` variant for light-only fixes; no raw hex/neutral utilities.
-- **Data Fetching**: Use typed queries from `src/db/queries.ts`. Handle loading and empty states gracefully.
-- **Content**: Site content is static in `src/data/portfolio.ts`; the DB holds only `github_cache`, read via `src/db/queries.ts`.
-- **TypeScript**: Strict types throughout; no `any`. Ensure `npx tsc --noEmit` passes with 0 errors before completing any task.
+- Blood generates everything. Implement pages, markup and styling in Blood/CSS rather than hand-authored browser code.
+- Keep any necessary hand-written browser JavaScript in `site/site.js` or the inline head script; do not add a bundler or runtime dependency.
+- Use semantic colour tokens and the `light:` variant. Do not replace tokenized colors with raw neutral or hex utilities.
+- Site content belongs only in `site/data.blood`; keep rendering components separate from portfolio copy/data.
+- Put source images in `media/originals/` and generate deployed derivatives through `scripts/images.sh`.
+- Blood tests use the `*_tests.blood` naming convention.
+- Tool dependencies and versions are pinned in `scripts/setup.sh`; do not patch `.blood-web`.
 
 ## 7. Guardrails & Safety
-- **Environment Secrets**: Never commit or log values from `.env` (Neon credentials). Copy `.env.example` and fill in `DATABASE_URL` and `CRON_SECRET`; see README for what each does.
+- **Environment Secrets**: `CONTRIBUTIONS_URL` is the only environment variable used by the site build. It may override the contribution API URL; do not commit credentials or secret values.
 - **Git Hygiene**: Keep commits focused and atomic with descriptive prefixes (`feat:`, `fix:`, `refactor:`).
-- **Schema Changes**: Any change to database models must update `src/db/schema.ts` and reach the database via `npm run db:push` (drizzle-kit); there is no seed script — content lives in `src/data/portfolio.ts`.
+- **Production**: Do not treat the `blood` preview as production. The `main` branch still runs Next.js until the user performs the planned cutover; do not modify production settings or database resources as part of Blood work.
 
-<!-- BEGIN:nextjs-agent-rules -->
-
-# This is NOT the Next.js you know
-
-This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
-
-This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
-
-<!-- END:nextjs-agent-rules -->
+## Blood implementation notes
+- Interpolated strings used for `id:` or `class:` can fail with `view_escapes`; bind them to a local variable first.
+- Elements with no visible children still need a body, and text should be emitted with `v.text`.
+- Dialog centring needs the `.modal` style because Tailwind reset removes native centring; keep dialogs outside wrappers applying `space-y-*`.
+- Keep the marquee markup contract in sync with `site/site.js`; reduced-motion overrides need matching specificity.

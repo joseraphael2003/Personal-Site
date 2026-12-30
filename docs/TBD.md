@@ -7,27 +7,24 @@ Enable the portfolio to showcase two distinct technical profiles from a single d
 - **Primary Track**: Freelance Full-Stack Developer & Automation Specialist (Current Default).
 - **Secondary Track**: Networks, Infrastructure & Data Center Engineering (Showcasing VITRO Academy Top 10% certification, Cisco networking, hardware engineering, and data center operations).
 
+The track switcher remains an idea; the current site presents one portfolio track.
+
 ### Implementation Strategy
 
-#### Phase 1: Header Track Switcher (Client & Query State)
-- **UI Element**: A compact, high-contrast toggle in the global header or hero context bar:
-  `[Track: Full-Stack Developer]` <-> `[Track: Networks & Hardware]`
-- **State Handling**:
-  - Controlled via URL search parameter: `?track=networks` vs `?track=dev` (default).
-  - Persisted in browser cookies or localStorage for returning visitors.
+#### Phase 1: Track Switcher (Future)
+- **UI Element**: A compact, high-contrast control in the header or hero context area to switch between `[Track: Full-Stack Developer]` and `[Track: Networks & Hardware]`.
+- **State Handling**: Consider URL state (`?track=networks` vs `?track=dev`) and persistence for returning visitors.
 - **Dynamic Content Swapping**:
-  - **Hero**: Swaps primary headline and value proposition between client-focused automation engineering and systems/network engineering.
+  - **Hero**: Swap the headline and value proposition between client-focused automation engineering and systems/network engineering.
   - **Featured Projects**:
     - `dev`: Social Media Dashboard, Domain Selector Tool, OpsDeck.
     - `networks`: Modular Bench Power Supply (KiCAD PCB), Naga City Heat Map, VITRO Data Center Topology.
-  - **Skills Matrix**: Reorders domain priority to elevate Cisco IOS, subnetting, Tier standards, and hardware diagnostics to the first column.
-  - **Experience & Education**: Elevates VITRO Academy credentials and symphonic band operational leadership to prominent positions.
+  - **Skills Matrix**: Reorder domain priority to elevate Cisco IOS, subnetting, tier standards and hardware diagnostics.
+  - **Experience & Education**: Elevate VITRO Academy credentials and symphonic band operational leadership.
 
 #### Phase 2: Domain-Level Routing (Future Custom Domain)
-- When a custom domain is attached (e.g. `jrdichoso.com`):
-  - `dev.jrdichoso.com` automatically rewrites to the developer track via Next.js `middleware.ts`.
-  - `net.jrdichoso.com` (or `infra.jrdichoso.com`) rewrites to the networks track.
-  - Root `jrdichoso.com` defaults to the freelance developer track with the track toggle readily accessible.
+- When a custom domain is attached (e.g. `jrdichoso.com`), consider separate developer and networks subdomains or paths, with the root defaulting to the developer track.
+- Routing would be configured for the static Blood deployment; the former Next.js `middleware.ts` approach does not apply.
 
 ---
 
@@ -35,9 +32,8 @@ Enable the portfolio to showcase two distinct technical profiles from a single d
 
 ### Commissioned Client Work
 - Client tools (such as the Italian Agency Social Media Dashboard and the US SEO Domain Selector) involve proprietary business logic and client IP.
-- Strategy: Present these projects purely through architectural flowcharts, technical specification tabs, and concrete business outcomes. Omit screenshots and media buttons entirely rather than displaying empty states.
+- Strategy: Present these projects through architectural flowcharts, technical specifications and concrete business outcomes. Omit screenshots and media controls when no shareable media exists.
 
 ### Personal & Open-Source Projects
-- Personal projects (OpsDeck, Mnemosyne, Modular Power Supply, MuBrew) feature interactive image gallery modals.
-- Media trigger: `[View Gallery (N)]` button with a camera or photo icon.
-- Modal experience: Base UI Dialog with full keyboard navigation (Escape to close, Left/Right arrow navigation) and high-resolution figure captions.
+- Personal projects (OpsDeck, Mnemosyne, Modular Power Supply, MuBrew) use image galleries.
+- Each gallery is a drifting strip of thumbnails with a Pause button. A thumbnail opens its image in a native dialog with a caption; Escape, the close button or a click outside closes it. There is no previous/next navigation between images.
