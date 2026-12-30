@@ -19,7 +19,7 @@ On the `blood` branch only; production stays on the Next.js version until cutove
 ### Fixed
 - **Mobile Menu**: Links land on the right section, and Escape or a tap outside closes the menu.
 - **Tablet Layout**: Project cards no longer push the page sideways around 768px.
-- **Accessibility**: Readable secondary text, visible focus outlines and form borders, a skip link, larger touch targets, announced form results, high contrast mode icons, and no endless motion.
+- **Accessibility**: Readable secondary text, visible focus outlines and form borders, a skip link, larger touch targets, announced form results, high contrast mode icons, a status badge that shimmers once instead of forever, galleries you can pause, and full reduced-motion support.
 - **Contact Form**: An error marks only the field at fault, and reopening the dialog shows an empty form after a sent message.
 - **Share Previews**: Correct image size, and `/projects` has its own Twitter text.
 

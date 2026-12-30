@@ -54,7 +54,7 @@ priv fn push_runtime_tags(mut more: Vec<web.Tag>, js: str) {
     more.push(web.Tag { kind: "script", attrs: [("defer", ""), ("src", js.clone())], body: "" })
     more.push(web.Tag { kind: "script", attrs: [("defer", ""), ("src", "/_vercel/insights/script.js")], body: "" })
     more.push(web.Tag { kind: "script", attrs: [("defer", ""), ("src", "/_vercel/speed-insights/script.js")], body: "" })
-    more.push(web.Tag { kind: "noscript", attrs: [], body: "<style>.js-only{display:none!important}</style>" })
+    more.push(web.Tag { kind: "noscript", attrs: [], body: "<style>.js-only{display:none!important}.site-header{position:static!important}</style>" })
 }
 
 priv fn home_head(css: str, js: str) -> web.Head {

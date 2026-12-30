@@ -199,6 +199,8 @@ let dismissedAt = -Infinity;
 document.addEventListener("touchend", (e) => {
   if (e.target instanceof HTMLDialogElement) dismissedAt = e.timeStamp;
 }, { capture: true, passive: true });
+// A new touch means the next click is deliberate.
+document.addEventListener("touchstart", () => { dismissedAt = -Infinity; }, { capture: true, passive: true });
 document.addEventListener("click", (e) => {
   if (e.timeStamp - dismissedAt > 500 || e.target.closest("dialog")) return;
   e.preventDefault();
