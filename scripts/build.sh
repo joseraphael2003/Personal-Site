@@ -59,7 +59,6 @@ mkdir -p target/public
 cp public/favicon.ico public/profile.png "public/resume for site.pdf" target/public/
 
 cp -r public/aura public/fonts public/img target/public/
-mkdir target/public/trial && cp media/originals/projects/mubrew/* target/public/trial/
 
 blood build islands.wasm.bw_call -o target/islands.wasm \
   --emit cdylib --target wasm32-unknown-unknown --opt z --lto full

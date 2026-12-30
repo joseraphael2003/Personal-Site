@@ -45,7 +45,7 @@ priv fn site_header(wasm: str, mut v: web.View<web.Empty>) {
             }
 
             // Center: Desktop Navigation
-            v.nav(class: "hidden lg:flex items-center font-text text-sm xl:gap-1 text-muted", label: "Main") { v =>
+            v.nav(class: "hidden lg:flex items-center font-text text-xs xl:gap-1 xl:text-sm text-muted", label: "Main") { v =>
                 for i in 0..NAV_LINKS.len() {
                     let (id, label) = NAV_LINKS[i]
                     let href = "#${id}"

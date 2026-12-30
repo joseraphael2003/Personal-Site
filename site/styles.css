@@ -375,13 +375,13 @@ html:active-view-transition-type(page)::view-transition-new(root) {
   /* Desktop navigation link; active state is set via aria-current="location". */
   .nav-link {
     border: 1px solid transparent;
-    padding: 4px 5px;
+    padding: 4px 6px;
     border-radius: 2px;
     color: var(--muted);
     transition: color 150ms ease, background-color 150ms ease, border-color 150ms ease;
   }
   @media (width >= 80rem) {
-    .nav-link { padding-inline: 10px; }
+    .nav-link { padding-inline: 9px; }
   }
   .nav-link:hover {
     color: var(--ink);

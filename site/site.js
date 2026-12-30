@@ -119,6 +119,12 @@ for (const strip of document.querySelectorAll("[data-marquee]")) {
     write();
   });
 
+  strip.addEventListener("focusin", (e) => {
+    if (e.target.matches(":focus-visible")) {
+      e.target.scrollIntoView({ block: "nearest", inline: "nearest", behavior: "instant" });
+    }
+  });
+
   strip.addEventListener("dragstart", (e) => e.preventDefault());
   strip.addEventListener("pointerdown", (e) => {
     suppressClick = false;
