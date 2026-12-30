@@ -3,7 +3,7 @@
 ## 1. Project Overview & Identity
 - **Owner**: Jose Raphael Dichoso (Computer Engineering student, Networks major)
 - **Purpose**: Modern developer portfolio showcasing software, hardware/electronics, and leadership background.
-- **Current State**: Blood-generated static site on the `blood` branch. Production (`main`) continues to run the Next.js version until cutover.
+- **Current State**: Two versions exist. `main` is production and runs Next.js. This branch, `blood`, is a finished Blood rewrite kept in parallel, with no switch scheduled. The steps for switching are in `docs/TBD.md`.
 
 ## 2. Agent Operating Principles
 - **Inform, Don't Block**: If a user request conflicts with stack choices, conventions, or architectural decisions in this document, briefly note the discrepancy and any relevant trade-offs, then follow the user's lead. The user's directive always overrides this document.
@@ -47,7 +47,7 @@
 ## 7. Guardrails & Safety
 - **Environment Secrets**: `CONTRIBUTIONS_URL` is the only environment variable used by the site build. It may override the contribution API URL; do not commit credentials or secret values.
 - **Git Hygiene**: Keep commits focused and atomic with descriptive prefixes (`feat:`, `fix:`, `refactor:`).
-- **Production**: Do not treat the `blood` preview as production. The `main` branch still runs Next.js until the user performs the planned cutover; do not modify production settings or database resources as part of Blood work.
+- **Production**: Do not treat the `blood` preview as production. Do not merge `blood` into `main`, or change production settings or database resources, unless the user asks for the switch. Fixes for the live site are made in the Next.js code on `main`; content changes there must be repeated in `site/data.blood` to keep the two in step.
 
 ## Blood implementation notes
 - Interpolated strings used for `id:` or `class:` can fail with `view_escapes`; bind them to a local variable first.

@@ -37,3 +37,18 @@ The track switcher remains an idea; the current site presents one portfolio trac
 ### Personal & Open-Source Projects
 - Personal projects (OpsDeck, Mnemosyne, Modular Power Supply, MuBrew) use image galleries.
 - Each gallery is a drifting strip of thumbnails with a Pause button. A thumbnail opens its image in a native dialog with a caption; Escape, the close button or a click outside closes it. There is no previous/next navigation between images.
+
+---
+
+## 3. Switching Production to Blood (Not Scheduled)
+
+The `blood` branch is complete but parked; production runs Next.js from `main`.
+
+Before deciding, deploy a preview (add `VERCEL_TOKEN`, `VERCEL_ORG_ID` and `VERCEL_PROJECT_ID` as GitHub secrets) and test it on real phones, with a screen reader and with one real contact form message.
+
+To switch:
+1. On `blood`, add `"main": false` to `git.deploymentEnabled` in `vercel.json`. In `.github/workflows/site.yml`, add `main` to the push branches, a daily `schedule`, and `--prod` when the ref is `main`. Without this, Vercel tries to build `main` as Next.js and fails.
+2. Merge into `main`, which deploys to production.
+3. Once it is stable, remove `DATABASE_URL` and `CRON_SECRET` from Vercel, delete the Neon project, and update the resume line about Next.js and Neon.
+
+To roll back, promote the previous Vercel deployment and revert the merge. Do step 3 only when a rollback is no longer needed. GitHub pauses scheduled runs after 60 days without repository activity.
