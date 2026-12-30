@@ -1,0 +1,169 @@
+/// Contact form posting to Formspree. Lives inside the native `#email-modal` dialog.
+namespace islands.contact
+
+priv const ENDPOINT: str = "https://formspree.io/f/mykpkklr"
+priv const FALLBACK_ERROR: str = "Could not dispatch message. Please email directly at joseraphael2003@gmail.com"
+priv const NETWORK_ERROR: str = "Network error. Please email directly at joseraphael2003@gmail.com"
+priv const INPUT_CLASS: str = "w-full rounded-sm border border-edge-control bg-field px-3 py-2 text-base text-body placeholder:text-subtle disabled:opacity-50 sm:text-sm"
+
+@derive(Eq, Show, Default, web.Wire, std.Json)
+pub struct Draft {
+    pub name: str = ""
+    pub email: str = ""
+    pub message: str = ""
+}
+
+@derive(Eq, Show, web.Wire)
+pub enum Status {
+    Idle
+    Sending
+    Sent
+    Failed(str)
+}
+
+@derive(Eq, Show, web.Wire)
+pub struct State {
+    pub draft: Draft
+    pub status: Status
+}
+
+pub enum Msg {
+    Submit(web.Form)
+    Replied(Result<web.Reply, web.FetchErr>)
+    Reset
+}
+
+pub fn init(move _p: web.Empty) -> State { .{ draft: .{}, status: .Idle } }
+
+priv fn server_error(body: str) -> str fails { std.json.Bad } {
+    let bytes = std.bytes.of_str(body)
+    std.json.Cursor.new(bytes).field("errors")?.index(0u64)?.field("message")?.as_str()?
+}
+
+pub fn on(mut s: State, move m: Msg, mut c: web.Cmds<Msg>) {
+    match move m {
+        .Submit(form) => {
+            if s.status is .Sending { return }
+            s.draft = .{
+                name: form.get("name") ?? "",
+                email: form.get("email") ?? "",
+                message: form.get("message") ?? "",
+            }
+            // Honeypot: real visitors never see this field, so pretend it worked.
+            if !(form.get("_gotcha") ?? "").is_empty() {
+                s.draft = .{}
+                s.status = .Sent
+                c.focus(c.child_id("done").child("sent"))
+                return
+            }
+            s.status = .Sending
+            let body: Draft = .{ name: s.draft.name.trim(), email: s.draft.email.trim(), message: s.draft.message.trim() }
+            c.fetch("send", ENDPOINT, method: .Post, body: .Json(std.json.encode(body)), headers: [("Accept", "application/json")])
+        },
+        .Replied(.Ok(_)) => {
+            s.draft = .{}
+            s.status = .Sent
+            c.focus(c.child_id("done").child("sent"))
+        },
+        .Replied(.Err(.Status(_, body))) => {
+            let text = server_error(body) ?? ""
+            s.status = .Failed(if text.is_empty() { FALLBACK_ERROR } else { text })
+        },
+        .Replied(.Err(_)) => { s.status = .Failed(NETWORK_ERROR) },
+        .Reset => { s.status = .Idle },
+    }
+}
+
+priv fn field(id: str, name: str, label: str, value: str, kind: str, placeholder: str, off: bool, mut v: web.View<Msg>) {
+    v.div(class: "space-y-1.5") { v =>
+        v.label(class: "block font-medium text-muted") { v =>
+            v.attr("for", id)
+            v.text(label)
+            v.span(class: "text-accent-hover", decorative: true) { v => v.text(" *") }
+        }
+        v.el(if kind == "area" { "textarea" } else { "input" }, key: name, id: id, class: INPUT_CLASS, disabled: off) { v =>
+            if kind == "area" { v.attr("rows", "4") } else { v.attr("type", kind) }
+            v.attr("name", name)
+            v.attr("required", "")
+            v.attr("placeholder", placeholder)
+            if kind != "area" { v.attr("autocomplete", name) }
+            v.value(value)
+        }
+    }
+}
+
+pub fn draw(s: State, mut v: web.View<Msg>) {
+    v.on_fetch("send") { move r => .Replied(move r) }
+
+    let sending = s.status is .Sending
+    v.p(key: "status", class: "sr-only", role: "status") { v =>
+        v.text(match s.status {
+            .Sending => "Sending message",
+            .Failed(text) => text.clone(),
+            _ => "",
+        })
+    }
+
+    if s.status is .Sent {
+        v.div(key: "done", class: "flex flex-col items-center space-y-4 py-6 text-center") { v =>
+            v.span(class: "icon icon-check size-6 text-accent-hover", decorative: true) { _v => () }
+            v.h3(key: "sent", class: "font-display text-lg uppercase tracking-wide text-ink") { v =>
+                v.attr("tabindex", "-1")
+                v.text("Message Dispatched")
+            }
+            v.p(class: "max-w-sm text-sm leading-relaxed text-muted") { v =>
+                v.text("Thank you. Your message has been routed to my personal inbox. I will get back to you within 24 hours.")
+            }
+            v.div(class: "flex items-center gap-3 pt-2") { v =>
+                v.el("button", key: "again", class: "min-h-11 cursor-pointer rounded-sm border border-edge-control bg-chip px-4 py-2 text-sm text-copy hover:bg-chip-hover hover:text-ink") { v =>
+                    v.attr("type", "button")
+                    v.attr("data-contact-reset", "")
+                    v.on_click(.Reset)
+                    v.text("Send Another")
+                }
+                v.el("button", key: "close", class: "min-h-11 cursor-pointer rounded-sm bg-accent px-4 py-2 text-sm font-bold text-on-accent hover:bg-accent-hover") { v =>
+                    v.attr("type", "button")
+                    v.attr("command", "close")
+                    v.attr("commandfor", "email-modal")
+                    v.text("Close")
+                }
+            }
+        }
+        return
+    }
+
+    v.form("form", ENDPOINT, { move f => .Submit(move f) }) { v =>
+        v.class("space-y-4 text-sm")
+        v.el("input", class: "hidden", tab: .Skip) { v =>
+            v.attr("type", "text")
+            v.attr("name", "_gotcha")
+            v.attr("autocomplete", "off")
+        }
+        if s.status is .Failed(text) {
+            v.div(key: "error", class: "flex items-start gap-2.5 rounded-sm border border-danger/30 bg-danger/10 p-3 text-danger") { v =>
+                v.span(class: "icon icon-alert mt-0.5 size-4 shrink-0", decorative: true) { _v => () }
+                v.span(class: "leading-relaxed") { v => v.text(text) }
+                // Clicked by site.js when the dialog closes, so a stale error never reopens.
+                v.el("button", key: "clear", hidden: true) { v =>
+                    v.attr("type", "button")
+                    v.attr("data-contact-reset", "")
+                    v.on_click(.Reset)
+                }
+            }
+        }
+        field("modal-name", "name", "Your Name", s.draft.name, "text", "e.g. Alex Santos", sending, mut v)
+        field("modal-email", "email", "Your Email", s.draft.email, "email", "e.g. alex@example.com", sending, mut v)
+        field("modal-message", "message", "Project Scope / Inquiry", s.draft.message, "area", "Briefly describe your project, timeline, or question...", sending, mut v)
+        v.div(class: "flex justify-end border-t border-edge pt-2") { v =>
+            v.el("button", key: "submit", class: "inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-sm bg-accent px-4 py-2 text-sm font-bold text-on-accent hover:bg-accent-hover disabled:opacity-60", disabled: sending) { v =>
+                v.attr("type", "submit")
+                v.span { v => v.text(if sending { "Dispatching..." } else { "Send Message" }) }
+                v.span(class: if sending { "icon icon-loader size-3.5 animate-spin" } else { "icon icon-send size-3.5" }, decorative: true) { _v => () }
+            }
+        }
+    }
+}
+
+pub fn part() -> web.Part<State, Msg, web.Empty> {
+    web.Part.from("contact", init, draw, on)
+}

@@ -1,0 +1,11 @@
+/// WASM entry for both islands. Keeps `islands` free of `ffi` declarations.
+Package {
+    name: "islands.wasm"
+    src: "."
+    caps: []
+    ffi: Ffi { symbols: ["bw_call"] }
+    deps: [
+        Dep { name: "web" }
+        Dep { name: "islands" }
+    ]
+}

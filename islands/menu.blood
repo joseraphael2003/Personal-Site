@@ -1,0 +1,95 @@
+/// Mobile navigation drawer.
+namespace islands.menu
+
+@derive(Eq, Show, web.Wire)
+pub struct State { pub open: bool }
+
+pub enum Msg {
+    Toggle
+    /// Escape or backdrop: focus goes back to the toggle.
+    Dismiss
+    /// A link or action was used: focus follows it.
+    Leave
+}
+
+priv const LINKS: [(str, str); 7] = [
+    ("work", "Work"),
+    ("projects", "Projects"),
+    ("skills", "Skills"),
+    ("education", "Education"),
+    ("certifications", "Certs"),
+    ("involvement", "Involvement"),
+    ("contact", "Contact"),
+]
+
+pub fn init(move _p: web.Empty) -> State { .{ open: false } }
+
+pub fn on(mut s: State, move m: Msg, mut c: web.Cmds<Msg>) {
+    match m {
+        .Toggle => { s.open = !s.open },
+        .Dismiss => {
+            s.open = false
+            c.focus(c.child_id("toggle"))
+        },
+        .Leave => { s.open = false },
+    }
+}
+
+pub fn draw(s: State, mut v: web.View<Msg>) {
+    if s.open {
+        // Dialogs handle their own Escape, so the default action must stay intact.
+        v.on_shortcut("close-menu", "Escape", ignore_inputs: false, prevent: false) { move _ev => .Dismiss }
+    }
+
+    v.el("button", key: "toggle", id: "menu-toggle", class: "inline-flex size-11 cursor-pointer items-center justify-center rounded-sm border border-edge-control text-muted hover:text-ink", label: "Toggle menu") { v =>
+        v.attr("type", "button")
+        v.attr("aria-controls", "mobile-nav-drawer")
+        v.aria(.Expanded(s.open))
+        v.on_click(.Toggle)
+        v.span(class: if s.open { "icon icon-x size-5" } else { "icon icon-menu size-5" }, decorative: true) { _v => () }
+    }
+
+    // Always mounted: removing the Quick Email button during its click would cancel its command.
+    v.div(key: "backdrop", class: "menu-backdrop", decorative: true) { v =>
+        v.attr("data-open", if s.open { "true" } else { "false" })
+        v.on_click(.Dismiss)
+    }
+    v.div(key: "drawer", id: "mobile-nav-drawer", class: "menu-drawer", inert: !s.open) { v =>
+        v.attr("data-open", if s.open { "true" } else { "false" })
+        v.nav(label: "Main") { v =>
+            for i in 0..LINKS.len() {
+                let (id, label) = LINKS[i]
+                v.link("#${id}", key: id, class: "flex min-h-11 items-center text-copy hover:text-accent-hover") { v =>
+                    v.on_click(.Leave)
+                    v.text(label)
+                }
+            }
+        }
+        v.div(class: "mt-2 flex items-center justify-between border-t border-edge pt-3") { v =>
+            v.div(class: "flex gap-2") { v =>
+                v.el("button", key: "theme", class: "inline-flex size-11 cursor-pointer items-center justify-center rounded-sm border border-edge-control text-ink", label: "Toggle theme") { v =>
+                    v.attr("type", "button")
+                    v.attr("data-toggle", "theme")
+                    v.span(class: "icon icon-theme size-4", decorative: true) { _v => () }
+                }
+                v.el("button", key: "accent", class: "inline-flex size-11 cursor-pointer items-center justify-center rounded-sm border border-edge-control", label: "Cycle accent colour") { v =>
+                    v.attr("type", "button")
+                    v.attr("data-cycle", "accent")
+                    v.span(class: "size-2.5 rounded-full bg-accent", decorative: true) { _v => () }
+                }
+            }
+            v.el("button", key: "email", class: "inline-flex min-h-11 cursor-pointer items-center gap-1.5 font-bold text-accent-hover") { v =>
+                v.attr("type", "button")
+                v.attr("command", "show-modal")
+                v.attr("commandfor", "email-modal")
+                v.on_click(.Leave)
+                v.span(class: "icon icon-mail size-3.5", decorative: true) { _v => () }
+                v.span { v => v.text("Quick Email") }
+            }
+        }
+    }
+}
+
+pub fn part() -> web.Part<State, Msg, web.Empty> {
+    web.Part.from("menu", init, draw, on)
+}

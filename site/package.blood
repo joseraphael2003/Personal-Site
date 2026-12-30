@@ -7,6 +7,7 @@ Package {
     caps: [.Fs, .Stdio, .Env]
     deps: [
         Dep { name: "web" }
+        Dep { name: "islands" }
         Dep { name: "web_build", caps: [.Fs, .Stdio] }
     ]
 }

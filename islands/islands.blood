@@ -1,0 +1,7 @@
+namespace islands
+
+/// Registers every island in the shared WASM module.
+pub fn all(mut b: web.Bundle) {
+    b.add(islands.menu.part())
+    b.add(islands.contact.part())
+}

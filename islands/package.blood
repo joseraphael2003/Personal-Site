@@ -1,0 +1,9 @@
+/// Interactive parts: rendered to HTML by `site`, hydrated in the browser by `islands.wasm`.
+Package {
+    name: "islands"
+    src: "."
+    caps: []
+    deps: [
+        Dep { name: "web" }
+    ]
+}

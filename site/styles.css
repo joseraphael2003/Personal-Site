@@ -1,2 +1,427 @@
 @import "tailwindcss" source(none);
 @source "./**/*.blood";
+@source "../islands/**/*.blood";
+
+/* The `light` variant marks a rule that only applies while <html> carries
+   `data-theme="light"`. Dark is the default and is never inferred from the OS. */
+@custom-variant light (&:where([data-theme="light"], [data-theme="light"] *));
+
+/* Semantic colour and font family. `inline` keeps every utility pointing at
+   the live raw variable instead of a frozen copy, so a `data-theme` or
+   `data-accent` swap repaints utilities that were already generated. */
+@theme inline {
+  --font-display: var(--display-face);
+  --font-text: var(--text-face);
+
+  --color-page: var(--page);
+  --color-surface: var(--surface);
+  --color-raised: var(--raised);
+  --color-field: var(--field);
+  --color-sunken: var(--sunken);
+  --color-edge: var(--edge);
+  --color-edge-strong: var(--edge-strong);
+  --color-edge-control: var(--edge-control);
+  --color-faint: var(--faint);
+  --color-ink: var(--ink);
+  --color-body: var(--body);
+  --color-copy: var(--copy);
+  --color-muted: var(--muted);
+  --color-subtle: var(--subtle);
+  --color-chip: var(--chip);
+  --color-chip-hover: var(--chip-hover);
+  --color-on-accent: var(--on-accent);
+  --color-danger: var(--danger);
+  --color-scrim: var(--scrim);
+  --color-on-scrim: var(--on-scrim);
+
+  --color-accent: var(--accent-color);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-soft: var(--accent-soft);
+  --color-accent-deep: var(--accent-deep);
+  --color-heat-0: var(--heat-base);
+  --color-heat-1: color-mix(in srgb, var(--accent-color) 30%, var(--heat-base));
+  --color-heat-2: color-mix(in srgb, var(--accent-color) 50%, var(--heat-base));
+  --color-heat-3: color-mix(in srgb, var(--accent-color) 75%, var(--heat-base));
+  --color-heat-4: var(--accent-color);
+}
+
+/* ---------------------------------------------------------------------------
+   Base palette. Dark is the default. The theme-dependent derivations and the
+   font faces live here as raw variables so the light theme can retarget them.
+--------------------------------------------------------------------------- */
+:root {
+  color-scheme: dark;
+
+  --display-face: monospace;
+  --text-face: monospace;
+
+  --page: #090a0c;
+  --surface: #0f1115;
+  --raised: #0c0e12;
+  --field: #14171d;
+  --sunken: #07080a;
+  --edge: #262626;
+  --edge-strong: #404040;
+  --edge-control: #666666;
+  --faint: #525252;
+  --ink: #f5f5f5;
+  --body: #e5e5e5;
+  --copy: #d4d4d4;
+  --muted: #a3a3a3;
+  --subtle: #808080;
+  --chip: #171717;
+  --chip-hover: #262626;
+  --on-accent: #000000;
+  --danger: #ff6467;
+  --scrim: #000;
+  --on-scrim: #fff;
+
+  --accent-soft: color-mix(in srgb, var(--accent-hover) 55%, white);
+  --accent-deep: color-mix(in srgb, var(--accent-color) 25%, var(--page));
+  --heat-base: #14171c;
+}
+
+/* ---------------------------------------------------------------------------
+   Accent system. `data-accent` on <html> retargets every --accent-* token at
+   once; app/layout.tsx restores the stored preset before first paint and
+   ui/accent-cycle.tsx writes it. Keep this list in sync with ACCENT_PRESETS.
+   The light presets live after these blocks, where source order lets them win.
+--------------------------------------------------------------------------- */
+:root,
+[data-accent="emerald"] {
+  --accent-color: #10b981;
+  --accent-hover: #34d399;
+  --accent-glow: rgba(16, 185, 129, 0.2);
+  --accent-muted: rgba(16, 185, 129, 0.15);
+}
+
+[data-accent="cyan"] {
+  --accent-color: #06b6d4;
+  --accent-hover: #22d3ee;
+  --accent-glow: rgba(6, 182, 212, 0.2);
+  --accent-muted: rgba(6, 182, 212, 0.15);
+}
+
+[data-accent="violet"] {
+  --accent-color: #8b5cf6;
+  --accent-hover: #a78bfa;
+  --accent-glow: rgba(139, 92, 246, 0.2);
+  --accent-muted: rgba(139, 92, 246, 0.15);
+}
+
+[data-accent="amber"] {
+  --accent-color: #f59e0b;
+  --accent-hover: #fbbf24;
+  --accent-glow: rgba(245, 158, 11, 0.2);
+  --accent-muted: rgba(245, 158, 11, 0.15);
+}
+
+[data-accent="rose"] {
+  --accent-color: #f43f5e;
+  --accent-hover: #fb7185;
+  --accent-glow: rgba(244, 63, 94, 0.2);
+  --accent-muted: rgba(244, 63, 94, 0.15);
+}
+
+/* ---------------------------------------------------------------------------
+   Light theme: the same faces on warm paper. Declared after the dark `:root`
+   and `[data-accent]` blocks on purpose - the selectors match at the same
+   specificity, so source order is what lets the paper palette win.
+--------------------------------------------------------------------------- */
+[data-theme="light"] {
+  color-scheme: light;
+
+  --page: #faf8f3;
+  --surface: #fffefb;
+  --raised: #ffffff;
+  --field: #f3f0e8;
+  --sunken: #f2eee5;
+  --edge: #e2ddd2;
+  --edge-strong: #cfc8ba;
+  --edge-control: #8c857b;
+  --faint: #a8a29e;
+  --ink: #1c1917;
+  --body: #292524;
+  --copy: #44403c;
+  --muted: #57534e;
+  --subtle: #6b645f;
+  --chip: #f3f0e8;
+  --chip-hover: #ebe6db;
+  --on-accent: #ffffff;
+  --danger: #b91c1c;
+  --scrim: #000;
+  --on-scrim: #fff;
+
+  --accent-soft: var(--accent-hover);
+  --accent-deep: color-mix(in srgb, var(--accent-color) 10%, var(--page));
+  --heat-base: #ebe6db;
+}
+
+/* Light accents: an earthy set - moss, deep teal, plum, ochre, brick. Each one
+   clears 4.5:1 both as a fill under white text and as text on the paper. The
+   bare `[data-theme="light"]` selector carries the emerald default, mirroring
+   the untouched dark `:root` block above. */
+[data-theme="light"],
+[data-theme="light"][data-accent="emerald"] {
+  --accent-color: #4f6b2c;
+  --accent-hover: #3d5422;
+  --accent-glow: rgba(79, 107, 44, 0.15);
+  --accent-muted: rgba(79, 107, 44, 0.1);
+}
+
+[data-theme="light"][data-accent="cyan"] {
+  --accent-color: #1f6470;
+  --accent-hover: #174e58;
+  --accent-glow: rgba(31, 100, 112, 0.15);
+  --accent-muted: rgba(31, 100, 112, 0.1);
+}
+
+[data-theme="light"][data-accent="violet"] {
+  --accent-color: #6a3d7c;
+  --accent-hover: #553063;
+  --accent-glow: rgba(106, 61, 124, 0.15);
+  --accent-muted: rgba(106, 61, 124, 0.1);
+}
+
+[data-theme="light"][data-accent="amber"] {
+  --accent-color: #8a5a14;
+  --accent-hover: #6f470f;
+  --accent-glow: rgba(138, 90, 20, 0.15);
+  --accent-muted: rgba(138, 90, 20, 0.1);
+}
+
+[data-theme="light"][data-accent="rose"] {
+  --accent-color: #9e2f3c;
+  --accent-hover: #80252f;
+  --accent-glow: rgba(158, 47, 60, 0.15);
+  --accent-muted: rgba(158, 47, 60, 0.1);
+}
+
+/* Unlayered on purpose: this rule, not the body element's utilities, is what
+   paints the page. */
+body {
+  background-color: var(--page);
+  color: var(--body);
+}
+
+@keyframes text-shimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+.animate-text-shimmer {
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--accent-hover) 70%, transparent) 0%,
+    var(--color-accent-soft) 50%,
+    color-mix(in srgb, var(--accent-hover) 70%, transparent) 100%
+  );
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: text-shimmer 3s ease-in-out infinite;
+}
+
+/* R2-a: the dark stops are deliberately translucent, so on paper they read as a
+   washed-out smudge. Light paints an opaque accent -> half-toward-paper ->
+   accent sweep instead. `background-image` (not the shorthand) keeps the base
+   rule's size and text clip. */
+.animate-text-shimmer:where([data-theme="light"], [data-theme="light"] *) {
+  background-image: linear-gradient(
+    90deg,
+    var(--accent-hover) 0%,
+    color-mix(in srgb, var(--accent-color) 50%, var(--page)) 50%,
+    var(--accent-hover) 100%
+  );
+}
+
+/* Theme crossfade. ui/theme-toggle.tsx runs the swap inside
+   `document.startViewTransition` when the platform has it, which is what these
+   two pseudo-elements paint; 150ms is the whole animation - nothing moves. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 150ms;
+}
+
+/* Filled button: specular sheen. Unlayered on purpose, so its specular layer
+   is not beaten by the `shadow-sm` utility on the same element. */
+.btn-accent {
+  position: relative;
+  overflow: hidden;
+}
+
+.btn-accent::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -120%;
+  width: 60%;
+  height: 100%;
+  background: linear-gradient(
+    115deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.32) 50%,
+    transparent 100%
+  );
+  transform: skewX(-20deg);
+  pointer-events: none;
+  transition: none;
+}
+
+.btn-accent:hover::after {
+  left: 160%;
+  transition: left 0.55s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Icons used inside islands: masks, because Blood cannot create SVG elements there.
+   Paths are Lucide 0.563.0 (ISC). */
+@layer components {
+  .icon {
+    display: inline-block;
+    flex-shrink: 0;
+    background: currentColor;
+    mask: var(--icon) center / contain no-repeat;
+  }
+  .icon-menu { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 5h16'/%3E%3Cpath d='M4 12h16'/%3E%3Cpath d='M4 19h16'/%3E%3C/svg%3E"); }
+  .icon-x { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M18 6 6 18'/%3E%3Cpath d='m6 6 12 12'/%3E%3C/svg%3E"); }
+  .icon-mail { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7'/%3E%3Crect x='2' y='4' width='20' height='16' rx='2'/%3E%3C/svg%3E"); }
+  .icon-send { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z'/%3E%3Cpath d='m21.854 2.147-10.94 10.939'/%3E%3C/svg%3E"); }
+  .icon-loader { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M21 12a9 9 0 1 1-6.219-8.56'/%3E%3C/svg%3E"); }
+  .icon-alert { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cpath d='M12 8v4'/%3E%3Cpath d='M12 16h.01'/%3E%3C/svg%3E"); }
+  .icon-check { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cpath d='m9 12 2 2 4-4'/%3E%3C/svg%3E"); }
+  .icon-theme { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='4'/%3E%3Cpath d='M12 2v2'/%3E%3Cpath d='M12 20v2'/%3E%3Cpath d='m4.93 4.93 1.41 1.41'/%3E%3Cpath d='m17.66 17.66 1.41 1.41'/%3E%3Cpath d='M2 12h2'/%3E%3Cpath d='M20 12h2'/%3E%3Cpath d='m6.34 17.66-1.41 1.41'/%3E%3Cpath d='m19.07 4.93-1.41 1.41'/%3E%3C/svg%3E"); }
+  [data-theme="light"] .icon-theme { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401'/%3E%3C/svg%3E"); }
+}
+
+/* The blur sits on a pseudo-element: on the header itself it would become the
+   containing block for the fixed drawer and its backdrop. */
+.site-header::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: color-mix(in srgb, var(--page) 90%, transparent);
+  backdrop-filter: blur(12px);
+}
+
+.menu-backdrop,
+.menu-drawer {
+  position: fixed;
+  inset-inline: 0;
+  top: 3.5rem;
+  visibility: hidden;
+  opacity: 0;
+  transition: opacity 160ms ease-out, translate 160ms ease-out, visibility 160ms;
+}
+.menu-backdrop {
+  bottom: 0;
+  height: calc(100dvh - 3.5rem);
+  background: color-mix(in srgb, var(--scrim) 50%, transparent);
+}
+.menu-drawer {
+  translate: 0 -8px;
+  max-height: calc(100dvh - 3.5rem);
+  overflow-y: auto;
+  border-bottom: 1px solid var(--edge);
+  background: var(--raised);
+  padding: 1rem;
+}
+.menu-backdrop[data-open="true"],
+.menu-drawer[data-open="true"] {
+  visibility: visible;
+  opacity: 1;
+  translate: 0 0;
+}
+
+.modal {
+  margin: auto;
+  opacity: 0;
+  scale: 0.96;
+  transition: opacity 140ms ease-in, scale 140ms ease-in, display 140ms allow-discrete, overlay 140ms allow-discrete;
+}
+.modal[open] {
+  opacity: 1;
+  scale: 1;
+  transition-duration: 180ms;
+  transition-timing-function: cubic-bezier(0.2, 0, 0, 1);
+}
+@starting-style {
+  .modal[open] { opacity: 0; scale: 0.96; }
+}
+.modal::backdrop {
+  background: color-mix(in srgb, var(--scrim) 85%, transparent);
+  backdrop-filter: blur(4px);
+}
+
+/* Drifting accent noise behind the portrait. Each layer is twice the frame, so
+   moving it by half its size lands on an identical tile. */
+.aura {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: var(--sunken);
+}
+.aura > span {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 200%;
+  height: 200%;
+  mask-size: 50% 50%;
+  will-change: transform;
+}
+.aura > span:first-child {
+  background: var(--accent-color);
+  mask-image: url(/aura/noise-1.webp);
+  opacity: 0.45;
+  animation: aura-drift 22s linear infinite;
+}
+.aura > span:last-child {
+  background: var(--accent-hover);
+  mask-image: url(/aura/noise-2.webp);
+  opacity: 0.3;
+  animation: aura-drift 31s linear infinite reverse;
+}
+@keyframes aura-drift {
+  to { transform: translate3d(-50%, -50%, 0); }
+}
+[data-theme="light"] .aura { background: color-mix(in srgb, var(--accent-color) 18%, var(--page)); }
+[data-theme="light"] .aura > span:first-child { opacity: 0.35; }
+[data-theme="light"] .aura > span:last-child { opacity: 0.22; }
+
+.marquee {
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--edge-strong) transparent;
+  user-select: none;
+}
+.marquee-live {
+  cursor: grab;
+  scrollbar-width: none;
+}
+.marquee-live.dragging { cursor: grabbing; }
+
+section[id],
+footer[id] { scroll-margin-top: 4rem; }
+
+:focus-visible {
+  outline: 2px solid var(--accent-color);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .aura > span:nth-child(n) { animation: none; }
+  .modal,
+  .modal[open],
+  .menu-backdrop,
+  .menu-drawer { transition: none; }
+}

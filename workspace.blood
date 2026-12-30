@@ -3,6 +3,8 @@ Workspace {
     members: [
         ".blood-web/pkg/web",
         ".blood-web/pkg/web_build",
+        "islands",
+        "islands/wasm",
         "site",
     ]
 }
