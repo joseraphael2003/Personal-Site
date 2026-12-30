@@ -464,21 +464,30 @@ html:active-view-transition-type(page)::view-transition-new(root) {
 .aura > span:first-child {
   background: var(--accent-color);
   mask-image: url(/aura/noise-1.webp);
-  opacity: 0.45;
-  animation: aura-drift 22s linear infinite;
+  opacity: 0.3;
+  animation: aura-drift 16s linear infinite;
 }
 .aura > span:last-child {
   background: var(--accent-hover);
   mask-image: url(/aura/noise-2.webp);
-  opacity: 0.3;
-  animation: aura-drift 31s linear infinite reverse;
+  opacity: 0.2;
+  animation: aura-drift 23s linear infinite reverse;
 }
 @keyframes aura-drift {
   to { transform: translate3d(-50%, -50%, 0); }
 }
-[data-theme="light"] .aura { background: color-mix(in srgb, var(--accent-color) 18%, var(--page)); }
-[data-theme="light"] .aura > span:first-child { opacity: 0.35; }
-[data-theme="light"] .aura > span:last-child { opacity: 0.22; }
+.aura::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at center, transparent 30%, color-mix(in srgb, var(--sunken) 50%, transparent) 100%);
+}
+[data-theme="light"] .aura { background: color-mix(in srgb, var(--accent-color) 28%, var(--page)); }
+[data-theme="light"] .aura::after {
+  background: radial-gradient(ellipse at center, transparent 55%, color-mix(in srgb, var(--accent-color) 45%, transparent) 100%);
+}
+[data-theme="light"] .aura > span:first-child { opacity: 0.48; }
+[data-theme="light"] .aura > span:last-child { opacity: 0.26; }
 
 .marquee {
   overflow-x: auto;
@@ -499,7 +508,12 @@ html:active-view-transition-type(page)::view-transition-new(root) {
   cursor: grab;
   scrollbar-width: none;
 }
-.marquee-live.dragging { cursor: grabbing; }
+.marquee-live.dragging,
+.marquee-live.dragging * { cursor: grabbing; }
+[data-marquee-pause][aria-pressed="true"] {
+  border-color: var(--accent-color);
+  color: var(--accent-hover);
+}
 
 /* Career ledger (D7): Role 0 stays outside <summary>; sibling <details>
    expands historical roles and flips Role 0 between summary and full bullets. */

@@ -7,10 +7,11 @@ const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
 for (const strip of document.querySelectorAll("[data-marquee]")) {
   const track = strip.firstElementChild;
   const originals = [...track.children];
+  if (originals.length < 2) continue;
   const pause = document.querySelector(`[data-marquee-pause="${strip.id}"]`);
   const SPEED = 0.35; // px per 60 Hz frame
   let setWidth = 0;
-  let position = 0;
+  let position = 0; // kept within [setWidth, 2 * setWidth), so both directions have room
   let velocity = 0;
   let written = 0;
   let frame = 0;
@@ -18,13 +19,18 @@ for (const strip of document.querySelectorAll("[data-marquee]")) {
   let paused = false;
   let hovered = false;
   let touched = false;
+  let settle = 0;
   let visible = false;
   let drag = null;
   let suppressClick = false;
 
-  const wrap = (x) => ((x % setWidth) + setWidth) % setWidth;
+  const wrap = (x) => setWidth + ((x % setWidth) + setWidth) % setWidth;
+  // Browsers round scrollLeft to whole pixels, which makes a slow drift stutter,
+  // so a transform carries the remainder.
   const write = () => {
-    strip.scrollLeft = position;
+    const whole = Math.floor(position);
+    strip.scrollLeft = whole;
+    track.style.transform = `translateX(${whole - position}px)`;
     written = strip.scrollLeft;
   };
 
@@ -32,7 +38,7 @@ for (const strip of document.querySelectorAll("[data-marquee]")) {
     const gap = parseFloat(getComputedStyle(track).columnGap) || 0;
     setWidth = originals.reduce((sum, el) => sum + el.getBoundingClientRect().width + gap, 0);
     if (!setWidth) return;
-    const sets = Math.ceil(strip.clientWidth / setWidth) + 1;
+    const sets = Math.ceil((strip.clientWidth + gap) / setWidth) + 2;
     while (track.children.length < sets * originals.length) {
       for (const el of originals) {
         const clone = el.cloneNode(true);
@@ -72,20 +78,37 @@ for (const strip of document.querySelectorAll("[data-marquee]")) {
   strip.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") hovered = true; });
   strip.addEventListener("pointerleave", () => { hovered = false; wake(); });
   strip.addEventListener("focusout", () => setTimeout(wake));
-  strip.addEventListener("touchstart", () => { touched = true; velocity = 0; }, { passive: true });
-  for (const type of ["touchend", "touchcancel"]) {
-    strip.addEventListener(type, () => { touched = false; wake(); }, { passive: true });
-  }
+  // Native touch momentum outlives the finger: resume once scrolling has settled.
+  const settleSoon = () => {
+    clearTimeout(settle);
+    settle = setTimeout(() => {
+      settle = 0;
+      touched = false;
+      position = wrap(position);
+      write();
+      wake();
+    }, 150);
+  };
+  strip.addEventListener("touchstart", () => { clearTimeout(settle); settle = 0; touched = true; velocity = 0; }, { passive: true });
+  for (const type of ["touchend", "touchcancel"]) strip.addEventListener(type, settleSoon, { passive: true });
 
-  // Wheel, touch and keyboard scroll natively; pick up from wherever they land.
+  // Wheel and touch scroll natively; pick up from wherever they land.
   strip.addEventListener("scroll", () => {
     if (drag || Math.abs(strip.scrollLeft - written) <= 1) return;
-    position = strip.scrollLeft;
-    if (position < 1 || position > setWidth) {
-      position = position < 1 ? setWidth : wrap(position);
+    position = written = strip.scrollLeft;
+    if (touched && settle) settleSoon();
+    if (position < 1 || position >= strip.scrollWidth - strip.clientWidth - 1) {
+      position = wrap(position);
       write();
     }
   }, { passive: true });
+  strip.addEventListener("keydown", (e) => {
+    if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+    e.preventDefault();
+    velocity = 0;
+    position = wrap(position + (e.key === "ArrowLeft" ? -1 : 1) * strip.clientWidth * 0.35);
+    write();
+  });
 
   strip.addEventListener("dragstart", (e) => e.preventDefault());
   strip.addEventListener("pointerdown", (e) => {
@@ -114,7 +137,9 @@ for (const strip of document.querySelectorAll("[data-marquee]")) {
   });
   const release = (e) => {
     if (!drag || e.pointerId !== drag.id) return;
-    suppressClick = drag.moved;
+    suppressClick = drag.moved && e.type === "pointerup";
+    // The click, if any, fires before this; a keyboard press later must get through.
+    setTimeout(() => { suppressClick = false; });
     // Holding still before letting go is a placement, not a flick.
     if (e.timeStamp - drag.time > 80) velocity = 0;
     drag = null;
