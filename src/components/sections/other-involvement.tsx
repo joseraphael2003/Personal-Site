@@ -22,7 +22,7 @@ export function OtherInvolvement() {
   };
 
   return (
-    <section id="involvement" className="w-full border-b border-edge/80 bg-page py-10 sm:py-16 lg:py-24">
+    <section id="involvement" tabIndex={-1} className="w-full border-b border-edge/80 bg-page py-10 sm:py-16 lg:py-24">
       <div className="mx-auto max-w-6xl px-4 sm:px-8 space-y-12 font-text">
         {/* Section Header */}
         <div className="space-y-2 border-b border-edge pb-4">

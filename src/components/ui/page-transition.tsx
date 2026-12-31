@@ -193,6 +193,12 @@ export function PageTransitionProvider({ children }: { children: ReactNode }) {
       const targetPathname = hashIndex === -1 ? href : href.slice(0, hashIndex) || "/";
       const marksFromHome = pathnameRef.current === "/" && targetPathname === "/projects";
 
+      // On Back, browsers prefer an entry's `#section` over its saved scroll position,
+      // so drop the hash from the entry being left.
+      if (marksFromHome && window.location.hash) {
+        window.history.replaceState(window.history.state, "", pathnameRef.current);
+      }
+
       // Reduced motion: navigate directly, without a cover and without a lift. The
       // arrival entry is still marked, so `navigateBack` can restore the home position.
       if (window.matchMedia(REDUCED_MOTION_QUERY).matches) {

@@ -12,7 +12,7 @@ export function Footer() {
   const { openEmailModal } = useEmailModal();
 
   return (
-    <footer id="contact" className="w-full border-t border-edge bg-sunken py-10 sm:py-14 lg:py-20 font-text text-muted">
+    <footer id="contact" tabIndex={-1} className="w-full border-t border-edge bg-sunken py-10 sm:py-14 lg:py-20 font-text text-muted">
       <div className="mx-auto max-w-6xl px-4 sm:px-8 space-y-12">
         {/* Main CTA Block */}
         <div className="rounded-sm border border-edge bg-raised p-4 sm:p-6 lg:p-10 space-y-6 flex flex-col md:flex-row md:items-center justify-between gap-6">

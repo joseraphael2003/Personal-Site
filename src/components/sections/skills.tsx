@@ -2,7 +2,7 @@ import { skillCategories } from "@/data/portfolio";
 
 export function Skills() {
   return (
-    <section id="skills" className="w-full border-b border-edge/80 bg-page py-10 sm:py-16 lg:py-24">
+    <section id="skills" tabIndex={-1} className="w-full border-b border-edge/80 bg-page py-10 sm:py-16 lg:py-24">
       <div className="mx-auto max-w-6xl px-4 sm:px-8 space-y-10 font-text">
         {/* Section Header */}
         <div className="border-b border-edge pb-4">
