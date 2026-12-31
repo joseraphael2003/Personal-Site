@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Dialog } from "@base-ui/react";
 import { motion } from "framer-motion";
 import { X, Send, CheckCircle2, AlertCircle, Loader2 } from "lucide-react";
@@ -8,6 +8,13 @@ import { X, Send, CheckCircle2, AlertCircle, Loader2 } from "lucide-react";
 interface EmailModalProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
+}
+
+type ServerErrorField = "name" | "email" | "message" | null;
+
+function getServerErrorField(value: unknown): ServerErrorField {
+  if (value === "name" || value === "email" || value === "message") return value;
+  return null;
 }
 
 export function EmailModal({ open, onOpenChange }: EmailModalProps) {
@@ -19,11 +26,40 @@ export function EmailModal({ open, onOpenChange }: EmailModalProps) {
   });
   const [status, setStatus] = useState<"idle" | "submitting" | "success" | "error">("idle");
   const [errorMessage, setErrorMessage] = useState("");
+  const [errorField, setErrorField] = useState<ServerErrorField>(null);
+  const nameRef = useRef<HTMLInputElement>(null);
+  const emailRef = useRef<HTMLInputElement>(null);
+  const messageRef = useRef<HTMLTextAreaElement>(null);
+  const submitRef = useRef<HTMLButtonElement>(null);
+  const successHeadingRef = useRef<HTMLHeadingElement>(null);
+  const focusNameAfterResetRef = useRef(false);
+
+  useEffect(() => {
+    if (!open) return;
+
+    if (status === "idle" && focusNameAfterResetRef.current) {
+      focusNameAfterResetRef.current = false;
+      nameRef.current?.focus();
+    } else if (status === "success") {
+      successHeadingRef.current?.focus();
+    } else if (status === "error") {
+      const fieldRef =
+        errorField === "name"
+          ? nameRef
+          : errorField === "email"
+            ? emailRef
+            : errorField === "message"
+              ? messageRef
+              : null;
+      (fieldRef?.current ?? submitRef.current)?.focus();
+    }
+  }, [errorField, open, status]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (formData._gotcha) {
       // Spam honeypot triggered; silently succeed
+      setFormData({ ...formData, _gotcha: "" });
       setStatus("success");
       return;
     }
@@ -47,28 +83,53 @@ export function EmailModal({ open, onOpenChange }: EmailModalProps) {
 
       if (response.ok) {
         setStatus("success");
+        setErrorField(null);
         setFormData({ name: "", email: "", message: "", _gotcha: "" });
       } else {
-        const errorData = await response.json().catch(() => null);
+        const errorData: unknown = await response.json().catch(() => null);
+        const firstError =
+          typeof errorData === "object" && errorData !== null && "errors" in errorData
+            ? errorData.errors
+            : null;
+        const error =
+          Array.isArray(firstError) && firstError[0] && typeof firstError[0] === "object"
+            ? firstError[0]
+            : null;
+        const message =
+          error && "message" in error && typeof error.message === "string"
+            ? error.message
+            : "Could not dispatch message. Please email directly at joseraphael2003@gmail.com";
+        setErrorField(error && "field" in error ? getServerErrorField(error.field) : null);
         setStatus("error");
-        setErrorMessage(
-          errorData?.errors?.[0]?.message ||
-            "Could not dispatch message. Please email directly at joseraphael2003@gmail.com"
-        );
+        setErrorMessage(message);
       }
     } catch {
+      setErrorField(null);
       setStatus("error");
       setErrorMessage("Network error. Please email directly at joseraphael2003@gmail.com");
     }
   };
 
   const handleReset = () => {
+    focusNameAfterResetRef.current = true;
     setStatus("idle");
     setErrorMessage("");
+    setErrorField(null);
+  };
+
+  const handleOpenChangeComplete = (isOpen: boolean) => {
+    if (isOpen || status === "submitting") return;
+    setStatus("idle");
+    setErrorMessage("");
+    setErrorField(null);
   };
 
   return (
-    <Dialog.Root open={open} onOpenChange={onOpenChange}>
+    <Dialog.Root
+      open={open}
+      onOpenChange={onOpenChange}
+      onOpenChangeComplete={handleOpenChangeComplete}
+    >
       <Dialog.Portal>
         <Dialog.Backdrop className="fixed inset-0 z-50 bg-scrim/80 light:bg-scrim/40 backdrop-blur-sm transition-opacity duration-150" />
         <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 pointer-events-none">
@@ -101,7 +162,11 @@ export function EmailModal({ open, onOpenChange }: EmailModalProps) {
                   <CheckCircle2 className="h-6 w-6" />
                 </div>
                 <div className="space-y-1.5">
-                  <h3 className="font-display text-lg text-ink uppercase tracking-wide">
+                  <h3
+                    ref={successHeadingRef}
+                    tabIndex={-1}
+                    className="font-display text-lg text-ink uppercase tracking-wide"
+                  >
                     Message Dispatched
                   </h3>
                   <p className="text-sm text-muted max-w-sm leading-relaxed">
@@ -113,14 +178,14 @@ export function EmailModal({ open, onOpenChange }: EmailModalProps) {
                   <button
                     type="button"
                     onClick={handleReset}
-                    className="cursor-pointer rounded-sm border border-edge-strong bg-chip px-4 py-2 text-sm text-copy hover:text-ink hover:bg-chip-hover transition-colors"
+                    className="cursor-pointer min-h-11 rounded-sm border border-edge-strong bg-chip px-4 py-2 text-sm text-copy hover:text-ink hover:bg-chip-hover transition-colors"
                   >
                     Send Another
                   </button>
                   <button
                     type="button"
                     onClick={() => onOpenChange(false)}
-                    className="cursor-pointer rounded-sm bg-accent px-4 py-2 text-sm font-bold text-on-accent hover:bg-accent-hover transition-colors"
+                    className="cursor-pointer min-h-11 rounded-sm bg-accent px-4 py-2 text-sm font-bold text-on-accent hover:bg-accent-hover transition-colors"
                   >
                     Close
                   </button>
@@ -143,7 +208,7 @@ export function EmailModal({ open, onOpenChange }: EmailModalProps) {
                 {status === "error" && (
                   <div
                     id="email-modal-error"
-                    role="alert"
+                    role={errorField ? undefined : "alert"}
                     className="p-3 rounded-sm border border-danger/30 bg-danger/10 text-danger flex items-start gap-2.5"
                   >
                     <AlertCircle className="h-4 w-4 shrink-0 mt-0.5 text-danger" />
@@ -158,15 +223,18 @@ export function EmailModal({ open, onOpenChange }: EmailModalProps) {
                   </label>
                   <input
                     id="modal-name"
+                    ref={nameRef}
+                    name="name"
                     type="text"
+                    autoComplete="name"
                     required
                     disabled={status === "submitting"}
                     value={formData.name}
                     onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                    aria-invalid={status === "error"}
-                    aria-describedby={status === "error" ? "email-modal-error" : undefined}
+                    aria-invalid={status === "error" && errorField === "name"}
+                    aria-describedby={status === "error" && errorField === "name" ? "email-modal-error" : undefined}
                     placeholder="e.g. Alex Santos"
-                    className="w-full rounded-sm border border-edge bg-field px-3 py-2 text-body placeholder:text-faint focus:border-accent focus:outline-none transition-colors disabled:opacity-50"
+                    className="w-full rounded-sm border border-edge-control bg-field px-3 py-2 text-base sm:text-sm text-body placeholder:text-subtle focus:border-accent focus:outline-none transition-colors disabled:opacity-50"
                   />
                 </div>
 
@@ -177,15 +245,18 @@ export function EmailModal({ open, onOpenChange }: EmailModalProps) {
                   </label>
                   <input
                     id="modal-email"
+                    ref={emailRef}
+                    name="email"
                     type="email"
+                    autoComplete="email"
                     required
                     disabled={status === "submitting"}
                     value={formData.email}
                     onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                    aria-invalid={status === "error"}
-                    aria-describedby={status === "error" ? "email-modal-error" : undefined}
+                    aria-invalid={status === "error" && errorField === "email"}
+                    aria-describedby={status === "error" && errorField === "email" ? "email-modal-error" : undefined}
                     placeholder="e.g. alex@example.com"
-                    className="w-full rounded-sm border border-edge bg-field px-3 py-2 text-body placeholder:text-faint focus:border-accent focus:outline-none transition-colors disabled:opacity-50"
+                    className="w-full rounded-sm border border-edge-control bg-field px-3 py-2 text-base sm:text-sm text-body placeholder:text-subtle focus:border-accent focus:outline-none transition-colors disabled:opacity-50"
                   />
                 </div>
 
@@ -196,24 +267,27 @@ export function EmailModal({ open, onOpenChange }: EmailModalProps) {
                   </label>
                   <textarea
                     id="modal-message"
+                    ref={messageRef}
+                    name="message"
                     required
                     rows={4}
                     disabled={status === "submitting"}
                     value={formData.message}
                     onChange={(e) => setFormData({ ...formData, message: e.target.value })}
-                    aria-invalid={status === "error"}
-                    aria-describedby={status === "error" ? "email-modal-error" : undefined}
+                    aria-invalid={status === "error" && errorField === "message"}
+                    aria-describedby={status === "error" && errorField === "message" ? "email-modal-error" : undefined}
                     placeholder="Briefly describe your project, timeline, or question..."
-                    className="w-full rounded-sm border border-edge bg-field px-3 py-2 text-body placeholder:text-faint focus:border-accent focus:outline-none transition-colors disabled:opacity-50 resize-y leading-relaxed"
+                    className="w-full rounded-sm border border-edge-control bg-field px-3 py-2 text-base sm:text-sm text-body placeholder:text-subtle focus:border-accent focus:outline-none transition-colors disabled:opacity-50 resize-y leading-relaxed"
                   />
                 </div>
 
                 {/* Action Bar */}
                 <div className="pt-2 flex items-center justify-end border-t border-edge">
                   <button
+                    ref={submitRef}
                     type="submit"
                     disabled={status === "submitting"}
-                    className="cursor-pointer rounded-sm bg-accent px-4 py-2 text-sm font-bold text-on-accent hover:bg-accent-hover transition-colors inline-flex items-center gap-1.5 disabled:opacity-60"
+                    className="cursor-pointer min-h-11 rounded-sm bg-accent px-4 py-2 text-sm font-bold text-on-accent hover:bg-accent-hover transition-colors inline-flex items-center gap-1.5 disabled:opacity-60"
                   >
                     {status === "submitting" ? (
                       <>
