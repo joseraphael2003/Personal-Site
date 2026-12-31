@@ -44,11 +44,18 @@ The track switcher remains an idea; the current site presents one portfolio trac
 
 The `blood` branch is complete but parked; production runs Next.js from `main`.
 
+On 2027-01-01 the live site received its own versions of the fixes made here (mobile menu, tablet cards, marquee pause, contrast, contact form, monthly heatmap totals, WebP images). It now also has things this branch lacks:
+- Previous/Next buttons and arrow keys in the image viewer.
+- Section links that move keyboard focus to the section.
+- Marquees that measure how many copies they need, and arrow keys that step between thumbnails.
+
+Decide whether to port these before switching. The speed and accessibility advantage measured in December was against the old live site, so measure again.
+
 Before deciding, deploy a preview (add `VERCEL_TOKEN`, `VERCEL_ORG_ID` and `VERCEL_PROJECT_ID` as GitHub secrets) and test it on real phones, with a screen reader and with one real contact form message.
 
 To switch:
 1. On `blood`, add `"main": false` to `git.deploymentEnabled` in `vercel.json`. In `.github/workflows/site.yml`, add `main` to the push branches, a daily `schedule`, and `--prod` when the ref is `main`. Without this, Vercel tries to build `main` as Next.js and fails.
-2. Merge into `main`, which deploys to production.
+2. Merge into `main`, which deploys to production. The branches have diverged and will conflict: keep the `blood` version of every file, and delete the Next.js files.
 3. Once it is stable, remove `DATABASE_URL` and `CRON_SECRET` from Vercel, delete the Neon project, and update the resume line about Next.js and Neon.
 
 To roll back, promote the previous Vercel deployment and revert the merge. Do step 3 only when a rollback is no longer needed. GitHub pauses scheduled runs after 60 days without repository activity.
