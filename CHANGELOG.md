@@ -7,17 +7,29 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [Unreleased] - 2026-12-31
 
 ### Added
+- **Image Viewer Navigation**: Previous and Next buttons and the Left/Right arrow keys move through a gallery, and screen readers hear the position and caption.
+- **Skip Link**: The first Tab stop on every page jumps to the main content.
+- **Monthly GitHub Totals**: The heatmap shows a total for each month, readable on touch screens and by screen readers. Daily counts still appear on mouse hover.
 - **Marquee Pause Button**: Every moving gallery has a Pause control, and stops by itself while a thumbnail has keyboard focus. Arrow keys move between thumbnails, and focused thumbnails stay in view.
 
 ### Changed
 - **Section Links**: Navigation links now update the URL, move focus to the section and scroll instantly under reduced motion. The highlight clears back at the top of the page.
 - **Mobile Menu**: Opens over the page instead of pushing it down, and closes on Escape, on a tap outside, or when focus leaves it.
 - **Agency Dashboard Stack**: The project card now lists Next.js, React and PostgreSQL, matching the work history.
+- **Readability**: Lighter secondary text in dark mode, stronger borders on controls and form fields, and a visible focus ring everywhere. The status badge shimmers once instead of forever.
+- **Touch Targets**: Buttons and links are at least 44px tall on phones and tablets.
+- **Contact Form**: Only the field at fault is marked, focus moves to the result, and old results clear when the dialog closes. Drafts are kept until a message is sent.
+- **GitHub Heatmap**: Opens on the most recent weeks and uses far fewer page elements.
+- **Projects Page**: Renamed "Projects Archive" everywhere, sorted by date, with the filter count shown on phones and announced. Escape no longer leaves the page.
+- **Gallery Images**: Served as WebP under 350 KB instead of originals of up to about 1 MB.
+- **Sharing**: Correct preview image size, and `/projects` has its own X/Twitter card.
 
 ### Fixed
 - **Mobile Menu Links**: Sections no longer land about 380px too far down.
 - **Tablet Project Cards**: Dates no longer spill out of half-width cards, so pages stop scrolling sideways around 768px.
 - **Wide Galleries**: Short galleries repeat enough times to fill wide screens without a blank gap.
+- **VITRO Badge**: No longer marked "VERIFIED", because it has no verification link.
+- **Extra Tab Stops**: Main buttons no longer take two Tab presses.
 
 ---
 
