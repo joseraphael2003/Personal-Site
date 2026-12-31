@@ -69,6 +69,7 @@ export function OtherInvolvement() {
                 <div className="space-y-2 pt-3 border-t border-edge/80">
                   <DraggableMarquee
                     items={item.gallery}
+                    label={`${item.organization} photos`}
                     speed={0.35}
                     onItemClick={(origIdx, _item, rect) =>
                       open(item.gallery[origIdx], rect || null)

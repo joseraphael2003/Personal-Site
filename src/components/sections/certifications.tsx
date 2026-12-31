@@ -89,6 +89,7 @@ export function Certifications() {
                       <div className="pt-2 border-t border-edge/80">
                         <DraggableMarquee
                           items={gallery}
+                          label={`${cert.title} photos`}
                           speed={0.35}
                           onItemClick={(origIdx, _item, rect) =>
                             open(gallery[origIdx], rect || null)

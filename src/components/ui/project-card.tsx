@@ -36,8 +36,14 @@ export function ProjectCard({
     >
       <div className="space-y-3">
         {/* Project Header Row */}
-        <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-2 border-b border-edge pb-2.5 sm:pb-3">
-          <div>
+        <div
+          className={`flex flex-col justify-between gap-2 border-b border-edge pb-2.5 sm:pb-3 ${
+            hasImages || project.wide
+              ? "sm:flex-row sm:items-baseline"
+              : "lg:flex-row lg:items-baseline"
+          }`}
+        >
+          <div className="min-w-0">
             <div className="flex items-baseline gap-2">
               <span className="text-xs sm:text-sm text-subtle shrink-0 whitespace-nowrap">
                 {String(index + 1).padStart(2, "0")} {"//"}
@@ -51,7 +57,7 @@ export function ProjectCard({
             <p className="text-xs sm:text-sm text-muted mt-1">{project.tagline}</p>
           </div>
 
-          <div className="flex items-center gap-2.5">
+          <div className="flex shrink-0 items-center gap-2.5">
             <span
               className={`inline-block rounded-sm px-2.5 py-0.5 text-xs font-bold uppercase tracking-wider ${
                 project.category === "COMMISSIONED"
@@ -89,6 +95,7 @@ export function ProjectCard({
           <div className="pt-2">
             <DraggableMarquee
               items={galleryList}
+              label={`${project.title} images`}
               speed={0.35}
               onItemClick={(origIdx, _item, rect) => {
                 onImageClick(galleryList[origIdx], rect || null);
