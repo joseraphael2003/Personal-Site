@@ -105,7 +105,13 @@ export function DraggableMarquee({
     const buildWrap = () => {
       const min = -singleSetWidth;
       const max = 0;
-      wrapValue = gsap.utils.wrap(min, max);
+      const wrap = gsap.utils.wrap(min, max);
+      // wrap(0) is `min`, which looks the same but shows the hidden copies; rest
+      // on the originals instead, so focus can return to a real thumbnail.
+      wrapValue = (val) => {
+        const wrapped = wrap(val);
+        return wrapped === min ? max : wrapped;
+      };
     };
 
     const getProgressInLoop = () => {
@@ -122,8 +128,7 @@ export function DraggableMarquee({
     };
 
     // Shows a focused thumbnail fully, moving the track as little as possible.
-    // `x` is not wrapped meanwhile: wrap(0) is -singleSetWidth, which would
-    // push the first thumbnail off screen.
+    // `x` is not wrapped meanwhile, or a thumbnail near the seam would jump away.
     const reveal = () => {
       // Browsers scroll even clipped parents to show a focused element.
       root.scrollLeft = 0;

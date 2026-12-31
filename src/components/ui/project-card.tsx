@@ -8,7 +8,11 @@ export interface ProjectCardProps {
   project: Project;
   index: number;
   headingLevel: "h2" | "h3";
-  onImageClick: (item: GalleryItem, rect: DOMRect | null) => void;
+  onImageClick: (
+    items: GalleryItem[],
+    index: number,
+    rect: DOMRect | null
+  ) => void;
 }
 
 export function ProjectCard({
@@ -98,7 +102,7 @@ export function ProjectCard({
               label={`${project.title} images`}
               speed={0.35}
               onItemClick={(origIdx, _item, rect) => {
-                onImageClick(galleryList[origIdx], rect || null);
+                onImageClick(galleryList, origIdx, rect || null);
               }}
             />
           </div>

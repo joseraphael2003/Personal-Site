@@ -7,7 +7,7 @@ import { useLightbox } from "@/hooks/use-lightbox";
 import { Music, Calendar, Disc3, Radio } from "lucide-react";
 
 export function OtherInvolvement() {
-  const { image, originRect, open, onOpenChange } = useLightbox();
+  const { view, open, step, onOpenChange } = useLightbox();
   if (!involvement || involvement.length === 0) return null;
 
   const getIcon = (id: string) => {
@@ -72,7 +72,7 @@ export function OtherInvolvement() {
                     label={`${item.organization} photos`}
                     speed={0.35}
                     onItemClick={(origIdx, _item, rect) =>
-                      open(item.gallery[origIdx], rect || null)
+                      open(item.gallery, origIdx, rect || null)
                     }
                   />
                 </div>
@@ -81,13 +81,8 @@ export function OtherInvolvement() {
           ))}
         </div>
       </div>
-      {image && (
-        <LightboxModal
-          open={!!image}
-          onOpenChange={onOpenChange}
-          image={image}
-          originRect={originRect}
-        />
+      {view && (
+        <LightboxModal {...view} onStep={step} onOpenChange={onOpenChange} />
       )}
     </section>
   );

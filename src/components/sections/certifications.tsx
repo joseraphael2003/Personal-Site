@@ -8,7 +8,7 @@ import { LightboxModal } from "@/components/ui/lightbox-modal";
 import { useLightbox } from "@/hooks/use-lightbox";
 
 export function Certifications() {
-  const { image, originRect, open, onOpenChange } = useLightbox();
+  const { view, open, step, onOpenChange } = useLightbox();
 
   if (!certifications || certifications.length === 0) return null;
 
@@ -92,7 +92,7 @@ export function Certifications() {
                           label={`${cert.title} photos`}
                           speed={0.35}
                           onItemClick={(origIdx, _item, rect) =>
-                            open(gallery[origIdx], rect || null)
+                            open(gallery, origIdx, rect || null)
                           }
                         />
                       </div>
@@ -132,13 +132,8 @@ export function Certifications() {
         </div>
       </div>
 
-      {image && (
-        <LightboxModal
-          open={!!image}
-          onOpenChange={onOpenChange}
-          image={image}
-          originRect={originRect}
-        />
+      {view && (
+        <LightboxModal {...view} onStep={step} onOpenChange={onOpenChange} />
       )}
     </section>
   );

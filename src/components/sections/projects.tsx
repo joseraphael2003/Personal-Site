@@ -13,7 +13,7 @@ import { ArrowRight } from "lucide-react";
 const MotionLink = motion.create(Link);
 
 export function Projects() {
-  const { image, originRect, open, onOpenChange } = useLightbox();
+  const { view, open, step, onOpenChange } = useLightbox();
   const { navigate } = usePageTransition();
 
   return (
@@ -59,13 +59,8 @@ export function Projects() {
       </div>
 
       {/* Lightbox Modal */}
-      {image && (
-        <LightboxModal
-          open={!!image}
-          onOpenChange={onOpenChange}
-          image={image}
-          originRect={originRect}
-        />
+      {view && (
+        <LightboxModal {...view} onStep={step} onOpenChange={onOpenChange} />
       )}
     </section>
   );

@@ -10,7 +10,7 @@ import { usePageTransition } from "@/components/ui/page-transition";
 import { useLightbox } from "@/hooks/use-lightbox";
 
 export default function ProjectsArchivePage() {
-  const { image, originRect, open, onOpenChange } = useLightbox();
+  const { view, open, step, onOpenChange } = useLightbox();
   const { navigateBack } = usePageTransition();
 
   useEffect(() => {
@@ -105,13 +105,8 @@ export default function ProjectsArchivePage() {
       </div>
 
       {/* Lightbox Modal */}
-      {image && (
-        <LightboxModal
-          open={!!image}
-          onOpenChange={onOpenChange}
-          image={image}
-          originRect={originRect}
-        />
+      {view && (
+        <LightboxModal {...view} onStep={step} onOpenChange={onOpenChange} />
       )}
 
     </main>
