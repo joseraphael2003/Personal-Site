@@ -145,21 +145,20 @@ export function Work() {
 
         {/* 3. Expand / Collapse Action Control (Centered Compact Solid Emerald Button) */}
         <div className="pt-4 flex justify-center">
-          <motion.div {...pressableMotion}>
-            <button
-              type="button"
-              onClick={() => setExpanded(!expanded)}
-              aria-expanded={expanded}
-              className="cursor-pointer rounded-sm bg-accent px-5 py-2.5 text-sm font-text font-bold text-on-accent hover:bg-accent-hover btn-accent transition-colors shadow-sm inline-flex items-center gap-2"
-            >
-              <span>
-                {expanded
-                  ? "Collapse to Current Role"
-                  : `Expand Full Career Ledger (${workExperience.length} Roles Total)`}
-              </span>
-              {expanded ? <ChevronUp className="h-4 w-4 text-on-accent" /> : <ChevronDown className="h-4 w-4 text-on-accent" />}
-            </button>
-          </motion.div>
+          <motion.button
+            type="button"
+            onClick={() => setExpanded(!expanded)}
+            aria-expanded={expanded}
+            {...pressableMotion}
+            className="cursor-pointer rounded-sm bg-accent px-5 py-2.5 min-h-11 lg:min-h-0 text-sm font-text font-bold text-on-accent hover:bg-accent-hover btn-accent transition-colors shadow-sm inline-flex items-center gap-2"
+          >
+            <span>
+              {expanded
+                ? "Collapse to Current Role"
+                : `Expand Full Career Ledger (${workExperience.length} Roles Total)`}
+            </span>
+            {expanded ? <ChevronUp className="h-4 w-4 text-on-accent" /> : <ChevronDown className="h-4 w-4 text-on-accent" />}
+          </motion.button>
         </div>
       </div>
     </section>

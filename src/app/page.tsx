@@ -15,7 +15,7 @@ export default async function Home() {
   return (
     <div className="flex min-h-[100dvh] flex-col bg-page text-body selection:bg-accent/20 selection:text-accent-soft">
       <Header />
-      <main className="flex-1">
+      <main id="main" tabIndex={-1} className="flex-1">
         <Hero />
         <Work />
         <Projects />

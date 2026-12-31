@@ -71,7 +71,7 @@ export function AccentCycle({ className = "" }: { className?: string }) {
       onClick={() => applyAccentPreset(next.id)}
       aria-label={label}
       title={label}
-      className={`inline-flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-sm border border-edge transition-colors hover:border-edge-strong focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-edge-strong ${className}`}
+      className={`inline-flex size-11 lg:size-7 shrink-0 cursor-pointer items-center justify-center rounded-sm border border-edge-control transition-colors hover:border-muted ${className}`}
     >
       <span aria-hidden className="h-2.5 w-2.5 rounded-full bg-accent" />
     </button>

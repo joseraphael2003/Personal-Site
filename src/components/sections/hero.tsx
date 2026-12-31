@@ -85,13 +85,13 @@ export function Hero() {
             </p>
 
             {/* 4. Contact Details Bar */}
-            <div className="pt-1 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-muted">
+            <div className="pt-1 flex flex-wrap items-center gap-x-5 gap-y-0 lg:gap-y-2 text-sm text-muted">
               {/* Email with Click-to-Copy */}
               <div className="relative inline-flex items-center">
                 <button
                   type="button"
                   onClick={copyEmail}
-                  className="cursor-pointer group inline-flex items-center gap-1.5 text-body hover:text-accent-hover transition-colors font-medium"
+                  className="cursor-pointer group inline-flex min-h-11 lg:min-h-0 items-center gap-1.5 text-body hover:text-accent-hover transition-colors font-medium"
                   title="Click to copy email address"
                 >
                   {copied ? (
@@ -101,13 +101,13 @@ export function Hero() {
                   )}
                   <span>{profile.email}</span>
                 </button>
+                <span role="status" className="sr-only">
+                  {copied ? "Copied to clipboard!" : ""}
+                </span>
 
                 {/* Floating "Copied to clipboard" feedback badge */}
                 {copied && (
-                  <div
-                    role="status"
-                    className="absolute -top-7 left-0 rounded-sm border border-accent/40 bg-page px-2 py-0.5 text-xs text-accent-hover font-bold shadow-lg animate-in fade-in zoom-in-95 duration-150 motion-reduce:animate-none"
-                  >
+                  <div className="absolute -top-7 left-0 rounded-sm border border-accent/40 bg-page px-2 py-0.5 text-xs text-accent-hover font-bold shadow-lg animate-in fade-in zoom-in-95 duration-150 motion-reduce:animate-none">
                     Copied to clipboard!
                   </div>
                 )}
@@ -119,7 +119,7 @@ export function Hero() {
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="GitHub Profile"
-                className="cursor-pointer text-body hover:text-accent-hover hover:bg-chip/60 rounded-sm px-2 py-1 transition-colors inline-flex items-center gap-1.5 text-sm font-medium"
+                className="cursor-pointer text-body hover:text-accent-hover hover:bg-chip/60 rounded-sm px-2 py-1 min-h-11 lg:min-h-0 transition-colors inline-flex items-center gap-1.5 text-sm font-medium"
                 title="GitHub Profile"
               >
                 <Github className="h-4 w-4" />
@@ -132,7 +132,7 @@ export function Hero() {
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="LinkedIn Profile"
-                className="cursor-pointer text-body hover:text-accent-hover hover:bg-chip/60 rounded-sm px-2 py-1 transition-colors inline-flex items-center gap-1.5 text-sm font-medium"
+                className="cursor-pointer text-body hover:text-accent-hover hover:bg-chip/60 rounded-sm px-2 py-1 min-h-11 lg:min-h-0 transition-colors inline-flex items-center gap-1.5 text-sm font-medium"
                 title="LinkedIn Profile"
               >
                 <Linkedin className="h-4 w-4" />
@@ -143,23 +143,22 @@ export function Hero() {
             {/* 5. Primary Action CTAs */}
             <div className="pt-2 flex flex-wrap items-center gap-3">
               {/* Quick Email Modal Trigger (Primary Green Action) */}
-              <motion.div {...pressableMotion}>
-                <button
-                  type="button"
-                  onClick={openEmailModal}
-                  className="cursor-pointer rounded-sm bg-accent px-5 py-2.5 text-sm font-bold text-on-accent hover:bg-accent-hover btn-accent transition-colors shadow-sm inline-flex items-center gap-2"
-                >
-                  <Mail className="h-4 w-4 text-on-accent" />
-                  <span>Quick Email</span>
-                </button>
-              </motion.div>
+              <motion.button
+                type="button"
+                onClick={openEmailModal}
+                {...pressableMotion}
+                className="cursor-pointer rounded-sm bg-accent px-5 py-2.5 min-h-11 lg:min-h-0 text-sm font-bold text-on-accent hover:bg-accent-hover btn-accent transition-colors shadow-sm inline-flex items-center gap-2"
+              >
+                <Mail className="h-4 w-4 text-on-accent" />
+                <span>Quick Email</span>
+              </motion.button>
 
               {/* Get Resume CTA (Secondary Grey Action) */}
               <a
                 href="/resume%20for%20site.pdf"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="cursor-pointer rounded-sm border border-edge-strong bg-chip/60 px-5 py-2.5 text-sm text-copy hover:text-ink hover:bg-chip-hover/80 transition-colors inline-flex items-center gap-2"
+                className="cursor-pointer rounded-sm border border-edge-strong bg-chip/60 px-5 py-2.5 min-h-11 lg:min-h-0 text-sm text-copy hover:text-ink hover:bg-chip-hover/80 transition-colors inline-flex items-center gap-2"
               >
                 <FileText className="h-4 w-4 text-accent-hover" />
                 <span>Get Resume</span>

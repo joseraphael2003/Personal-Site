@@ -18,6 +18,25 @@ export type ContributionData = {
     contributions: ContributionDay[];
 };
 
+export type MonthlyTotal = {
+    month: string;
+    total: number;
+};
+
+export function monthlyTotals(days: ContributionDay[]): MonthlyTotal[] {
+    const totals = new Map<string, number>();
+
+    for (const day of days) {
+        const month = day.date.slice(0, 7);
+        totals.set(month, (totals.get(month) ?? 0) + day.count);
+    }
+
+    return [...totals]
+        .sort(([firstMonth], [secondMonth]) => firstMonth.localeCompare(secondMonth))
+        .slice(-12)
+        .map(([month, total]) => ({ month, total }));
+}
+
 export function normalizeContributions(payload: unknown): ContributionData {
     if (!payload || typeof payload !== "object") {
         return { total: 0, contributions: [] };

@@ -3,21 +3,38 @@
 import { useCallback, useState } from "react";
 import { GalleryItem } from "@/data/portfolio";
 
-export function useLightbox() {
-  const [image, setImage] = useState<GalleryItem | null>(null);
-  const [originRect, setOriginRect] = useState<DOMRect | null>(null);
+interface LightboxView {
+  items: GalleryItem[];
+  index: number;
+  originRect: DOMRect | null;
+}
 
-  const open = useCallback((item: GalleryItem, rect: DOMRect | null) => {
-    setOriginRect(rect);
-    setImage(item);
+export function useLightbox() {
+  const [view, setView] = useState<LightboxView | null>(null);
+
+  const open = useCallback(
+    (items: GalleryItem[], index: number, originRect: DOMRect | null) => {
+      setView({ items, index, originRect });
+    },
+    []
+  );
+
+  // Previous (-1) or next (1), wrapping at the ends.
+  const step = useCallback((delta: -1 | 1) => {
+    setView(
+      (current) =>
+        current && {
+          ...current,
+          index:
+            (current.index + delta + current.items.length) %
+            current.items.length,
+        }
+    );
   }, []);
 
   const onOpenChange = useCallback((nextOpen: boolean) => {
-    if (!nextOpen) {
-      setImage(null);
-      setOriginRect(null);
-    }
+    if (!nextOpen) setView(null);
   }, []);
 
-  return { image, originRect, open, onOpenChange };
+  return { view, open, step, onOpenChange };
 }

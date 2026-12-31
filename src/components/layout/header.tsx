@@ -167,7 +167,7 @@ export function Header() {
                   window.history.replaceState(null, "", "/");
                 }
               }}
-              className="group flex items-baseline gap-2 cursor-pointer"
+              className="group flex min-h-11 lg:min-h-0 items-center lg:items-baseline gap-2 cursor-pointer"
             >
               <span className="font-display text-lg sm:text-xl text-ink tracking-wide group-hover:text-accent-hover transition-colors">
                 {profile.name}
@@ -191,16 +191,15 @@ export function Header() {
 
           {/* Right: Availability & Action */}
           <div className="hidden lg:flex items-center gap-4">
-            <motion.div {...pressableMotion}>
-              <button
-                type="button"
-                onClick={openEmailModal}
-                className="cursor-pointer rounded-sm bg-accent px-3.5 py-1.5 text-sm font-text font-bold text-on-accent hover:bg-accent-hover btn-accent transition-colors inline-flex items-center gap-1.5 shadow-sm"
-              >
-                <Mail className="h-3.5 w-3.5 text-on-accent" />
-                <span>Quick Email</span>
-              </button>
-            </motion.div>
+            <motion.button
+              type="button"
+              onClick={openEmailModal}
+              {...pressableMotion}
+              className="cursor-pointer rounded-sm bg-accent px-3.5 py-1.5 text-sm font-text font-bold text-on-accent hover:bg-accent-hover btn-accent transition-colors inline-flex items-center gap-1.5 shadow-sm"
+            >
+              <Mail className="h-3.5 w-3.5 text-on-accent" />
+              <span>Quick Email</span>
+            </motion.button>
           </div>
           {/* Mobile / Tablet menu button */}
           <button
@@ -208,7 +207,7 @@ export function Header() {
             type="button"
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
             onBlur={handleMenuBlur}
-            className="lg:hidden cursor-pointer rounded-sm border border-edge p-1.5 text-muted hover:text-ink"
+            className="lg:hidden inline-flex size-11 items-center justify-center cursor-pointer rounded-sm border border-edge-control hover:border-muted text-muted hover:text-ink transition-colors"
             aria-label="Toggle menu"
             aria-expanded={mobileMenuOpen}
             aria-controls="mobile-nav-drawer"
@@ -226,7 +225,7 @@ export function Header() {
             onBlur={handleMenuBlur}
             className="absolute inset-x-0 top-full max-h-[calc(100dvh-3.5rem)] overflow-y-auto lg:hidden border-b border-edge bg-raised px-4 py-4 font-text text-sm space-y-3"
           >
-            <div className="flex flex-col gap-2.5 pt-1">
+            <div className="flex flex-col gap-0 pt-1">
               {NAV_LINKS.map((link) => {
                 const isActive = activeSection === link.id;
                 return (
@@ -239,7 +238,7 @@ export function Header() {
                         setMobileMenuOpen(false);
                       }}
                       aria-current={isActive ? "location" : undefined}
-                      className={`py-1 transition-colors cursor-pointer ${
+                      className={`inline-flex min-h-11 min-w-11 items-center py-1 transition-colors cursor-pointer ${
                         isActive ? "text-accent-hover font-bold" : "text-copy hover:text-accent-hover"
                       }`}
                     >
@@ -266,7 +265,7 @@ export function Header() {
                   setMobileMenuOpen(false);
                   openEmailModal();
                 }}
-                className="text-accent-hover flex items-center gap-1.5 font-bold cursor-pointer"
+                className="text-accent-hover inline-flex min-h-11 items-center gap-1.5 font-bold cursor-pointer"
               >
                 <Mail className="h-3.5 w-3.5" />
                 <span>Quick Email</span>

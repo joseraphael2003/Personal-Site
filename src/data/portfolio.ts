@@ -68,6 +68,8 @@ export interface CertificationItem {
   badgeUrl: string;
   verifyUrl?: string;
   moreUrl?: string;
+  /** Link text for `moreUrl`; defaults to "See More". */
+  moreLabel?: string;
   skills?: string[];
   honors?: string;
   earner?: string;
@@ -224,26 +226,26 @@ export const flagshipProjects: Project[] = [
     confidential: false,
     year: "Jun 2026",
     techStack: ["Next.js 16", "React 19", "Tailwind CSS", "Supabase", "n8n", "Vercel AI SDK", "PostgreSQL"],
-    primaryImage: "/projects/opsdeck/opsdeck-dashboard.png",
+    primaryImage: "/img/full/projects/opsdeck/opsdeck-dashboard.webp",
     galleryImages: [
       {
-        src: "/projects/opsdeck/opsdeck-dashboard.png",
+        src: "/img/full/projects/opsdeck/opsdeck-dashboard.webp",
         caption: "Figure 1: Main Operations Overview & Financial Ingestion",
       },
       {
-        src: "/projects/opsdeck/opsdeck-n8n.png",
+        src: "/img/full/projects/opsdeck/opsdeck-n8n.webp",
         caption: "Figure 2: n8n Webhook Workflow & Multi-Channel Pipeline",
       },
       {
-        src: "/projects/opsdeck/opsdeck-tickets.png",
+        src: "/img/full/projects/opsdeck/opsdeck-tickets.webp",
         caption: "Figure 3: Automated Support Ticket Categorization & Triage",
       },
       {
-        src: "/projects/opsdeck/opsdeck-transactions.png",
+        src: "/img/full/projects/opsdeck/opsdeck-transactions.webp",
         caption: "Figure 4: Extracted Invoice Transactions & Verification Table",
       },
       {
-        src: "/projects/opsdeck/opsdeck-activity.png",
+        src: "/img/full/projects/opsdeck/opsdeck-activity.webp",
         caption: "Figure 5: Live System Activity Stream & Webhook Logs",
       },
     ],
@@ -260,13 +262,13 @@ export const flagshipProjects: Project[] = [
     confidential: false,
     year: "May 2026",
     techStack: ["Python", "React", "SQLite", "ChromaDB", "MCP API", "FastAPI"],
-    primaryImage: "/projects/mnemosyne/mnemosyne-1.png",
+    primaryImage: "/img/full/projects/mnemosyne/mnemosyne-1.webp",
     galleryImages: [
-      { src: "/projects/mnemosyne/mnemosyne-1.png", caption: "Mnemosyne Overview" },
-      { src: "/projects/mnemosyne/mnemosyne-2.png", caption: "Semantic Memory Retrieval" },
-      { src: "/projects/mnemosyne/mnemosyne-3.png", caption: "Markdown Knowledge Graph" },
-      { src: "/projects/mnemosyne/mnemosyne-4.png", caption: "LLM Context Extraction" },
-      { src: "/projects/mnemosyne/mnemosyne-5.png", caption: "MCP API Integration" },
+      { src: "/img/full/projects/mnemosyne/mnemosyne-1.webp", caption: "Mnemosyne Overview" },
+      { src: "/img/full/projects/mnemosyne/mnemosyne-2.webp", caption: "Semantic Memory Retrieval" },
+      { src: "/img/full/projects/mnemosyne/mnemosyne-3.webp", caption: "Markdown Knowledge Graph" },
+      { src: "/img/full/projects/mnemosyne/mnemosyne-4.webp", caption: "LLM Context Extraction" },
+      { src: "/img/full/projects/mnemosyne/mnemosyne-5.webp", caption: "MCP API Integration" },
     ],
     repoUrl: null,
     liveUrl: null,
@@ -275,6 +277,23 @@ export const flagshipProjects: Project[] = [
 
 export const archiveProjects: Project[] = [
   ...flagshipProjects,
+  {
+    id: "heatmap",
+    title: "Naga City Incident Heat Map",
+    tagline: "Geospatial Public Safety Visualization",
+    description:
+      "Geospatial data visualization analyzing emergency and traffic incident patterns across Naga City coordinates using React, Vite, Kepler.gl, and Python data preprocessing.",
+    category: "PERSONAL",
+    confidential: false,
+    year: "Mar 2026",
+    techStack: ["React", "Vite", "Kepler.gl", "Python", "Geospatial Analysis"],
+    primaryImage: "/img/full/projects/heatmap/heatmap-1.webp",
+    galleryImages: [
+      { src: "/img/full/projects/heatmap/heatmap-1.webp", caption: "Naga City Incident Heat Map" },
+    ],
+    repoUrl: null,
+    liveUrl: null,
+  },
   {
     id: "mubrew",
     title: "MuBrew",
@@ -285,13 +304,13 @@ export const archiveProjects: Project[] = [
     confidential: false,
     year: "Feb 2026",
     techStack: ["Flutter", "Dart", "Supabase", "PostgreSQL"],
-    primaryImage: "/projects/mubrew/mubrew-1.jpg",
+    primaryImage: "/img/full/projects/mubrew/mubrew-1.webp",
     galleryImages: [
-      { src: "/projects/mubrew/mubrew-1.jpg", caption: "MuBrew Mobile Dashboard" },
-      { src: "/projects/mubrew/mubrew-2.jpg", caption: "Brew Ratio Calculator" },
-      { src: "/projects/mubrew/mubrew-3.jpg", caption: "Extraction Timer & Graph" },
-      { src: "/projects/mubrew/mubrew-4.jpg", caption: "Bean Inventory Logging" },
-      { src: "/projects/mubrew/mubrew-5.jpg", caption: "Historical Brew Log" },
+      { src: "/img/full/projects/mubrew/mubrew-1.webp", caption: "MuBrew Mobile Dashboard" },
+      { src: "/img/full/projects/mubrew/mubrew-2.webp", caption: "Brew Ratio Calculator" },
+      { src: "/img/full/projects/mubrew/mubrew-3.webp", caption: "Extraction Timer & Graph" },
+      { src: "/img/full/projects/mubrew/mubrew-4.webp", caption: "Bean Inventory Logging" },
+      { src: "/img/full/projects/mubrew/mubrew-5.webp", caption: "Historical Brew Log" },
     ],
     repoUrl: null,
   },
@@ -305,28 +324,11 @@ export const archiveProjects: Project[] = [
     confidential: false,
     year: "2025",
     techStack: ["KiCAD EDA", "PCB Design", "Analog Electronics", "Voltage Regulation"],
-    primaryImage: "/projects/power-supply/psu-1.png",
+    primaryImage: "/img/full/projects/power-supply/psu-1.webp",
     galleryImages: [
-      { src: "/projects/power-supply/psu-1.png", caption: "Power Supply Front Panel" },
-      { src: "/projects/power-supply/psu-2.jpg", caption: "Modular PCB Sub-boards" },
-      { src: "/projects/power-supply/psu-3.png", caption: "Bench Testing & Voltage Calibration" },
-    ],
-    repoUrl: null,
-    liveUrl: null,
-  },
-  {
-    id: "heatmap",
-    title: "Naga City Incident Heat Map",
-    tagline: "Geospatial Public Safety Visualization",
-    description:
-      "Geospatial data visualization analyzing emergency and traffic incident patterns across Naga City coordinates using React, Vite, Kepler.gl, and Python data preprocessing.",
-    category: "PERSONAL",
-    confidential: false,
-    year: "Mar 2026",
-    techStack: ["React", "Vite", "Kepler.gl", "Python", "Geospatial Analysis"],
-    primaryImage: "/projects/heatmap/heatmap-1.png",
-    galleryImages: [
-      { src: "/projects/heatmap/heatmap-1.png", caption: "Naga City Incident Heat Map" },
+      { src: "/img/full/projects/power-supply/psu-1.webp", caption: "Power Supply Front Panel" },
+      { src: "/img/full/projects/power-supply/psu-2.webp", caption: "Modular PCB Sub-boards" },
+      { src: "/img/full/projects/power-supply/psu-3.webp", caption: "Bench Testing & Voltage Calibration" },
     ],
     repoUrl: null,
     liveUrl: null,
@@ -386,27 +388,28 @@ export const certifications: CertificationItem[] = [
     title: "Certified Data Center Specialist",
     issuer: "VITRO Inc. Academy",
     year: "2025",
-    badgeUrl: "/certifications/vitro-1.png",
+    badgeUrl: "/img/full/certifications/vitro-1.webp",
     honors: "Top 10% of five universities",
     moreUrl:
       "https://www.linkedin.com/posts/jdichoso2003_vitro25-vitroacademy-activity-7379857518933487616-To3N?utm_source=social_share_send&utm_medium=member_desktop_web&rcm=ACoAAFHx_o0Bmeh6Vi1Gg2tr6xBMI1dBbQ7zXC0",
+    moreLabel: "View VITRO post on LinkedIn",
     galleryImages: [
       {
-        src: "/certifications/vitro-1.png",
+        src: "/img/full/certifications/vitro-1.webp",
         caption:
           "VITRO Certified Data Center Specialist Certificate Award Ceremony (2025)",
       },
       {
-        src: "/certifications/vitro-2.png",
+        src: "/img/full/certifications/vitro-2.webp",
         caption:
           "Graduation and credential verification with VITRO Academy peers",
       },
       {
-        src: "/certifications/vitro-3.jpg",
+        src: "/img/full/certifications/vitro-3.webp",
         caption: "VITRO Academy cohort celebration at the facility logo wall",
       },
       {
-        src: "/certifications/vitro-4.jpg",
+        src: "/img/full/certifications/vitro-4.webp",
         caption: "VITRO Academy peer cohort gathering at the academy facility",
       },
     ],
@@ -449,11 +452,11 @@ export const involvement: InvolvementItem[] = [
       "Coordinated instrument maintenance, logistics, and university event performance deployments.",
     ],
     gallery: [
-      { src: "/involvement/band/band-1.jpg", caption: "Leading the trombone section through a city parade." },
-      { src: "/involvement/band/band-2.jpg", caption: "Marching band parading down a city street." },
-      { src: "/involvement/band/band-3.png", caption: "Full ensemble performing on an outdoor night stage." },
-      { src: "/involvement/band/band-4.jpg", caption: "Brass and saxophones parading past historic buildings." },
-      { src: "/involvement/band/band-5.jpg", caption: "Full band with sousaphone marching a tree-lined avenue." },
+      { src: "/img/full/involvement/band/band-1.webp", caption: "Leading the trombone section through a city parade." },
+      { src: "/img/full/involvement/band/band-2.webp", caption: "Marching band parading down a city street." },
+      { src: "/img/full/involvement/band/band-3.webp", caption: "Full ensemble performing on an outdoor night stage." },
+      { src: "/img/full/involvement/band/band-4.webp", caption: "Brass and saxophones parading past historic buildings." },
+      { src: "/img/full/involvement/band/band-5.webp", caption: "Full band with sousaphone marching a tree-lined avenue." },
     ],
   },
   {
@@ -470,11 +473,11 @@ export const involvement: InvolvementItem[] = [
     ],
     gallery: [
       {
-        src: "/involvement/celestial-carabaos/celestial-carabaos-1.jpg",
+        src: "/img/full/involvement/celestial-carabaos/celestial-carabaos-1.webp",
         caption: "Acoustic guitar tracking session with headphones in the studio.",
       },
       {
-        src: "/involvement/celestial-carabaos/celestial-carabaos-2.jpg",
+        src: "/img/full/involvement/celestial-carabaos/celestial-carabaos-2.webp",
         caption: "Studio session with bandmates under blue lighting.",
       },
     ],
@@ -493,19 +496,19 @@ export const involvement: InvolvementItem[] = [
     ],
     gallery: [
       {
-        src: "/involvement/the-masirams/the-masirams-1.jpg",
+        src: "/img/full/involvement/the-masirams/the-masirams-1.webp",
         caption: "Lead guitar set on stage under purple event lighting.",
       },
       {
-        src: "/involvement/the-masirams/the-masirams-2.jpg",
+        src: "/img/full/involvement/the-masirams/the-masirams-2.webp",
         caption: "Full band lineup in the recording studio.",
       },
       {
-        src: "/involvement/the-masirams/the-masirams-3.jpg",
+        src: "/img/full/involvement/the-masirams/the-masirams-3.webp",
         caption: "Live set at the NightinGala tribute ball stage.",
       },
       {
-        src: "/involvement/the-masirams/the-masirams-4.jpg",
+        src: "/img/full/involvement/the-masirams/the-masirams-4.webp",
         caption: "The band celebrating on stage with certificates and instruments.",
       },
     ],

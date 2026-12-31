@@ -8,7 +8,7 @@ import { LightboxModal } from "@/components/ui/lightbox-modal";
 import { useLightbox } from "@/hooks/use-lightbox";
 
 export function Certifications() {
-  const { image, originRect, open, onOpenChange } = useLightbox();
+  const { view, open, step, onOpenChange } = useLightbox();
 
   if (!certifications || certifications.length === 0) return null;
 
@@ -53,7 +53,9 @@ export function Certifications() {
 
                     <div className="text-right text-xs text-subtle font-text">
                       <div>{cert.year}</div>
-                      <div className="text-[11px] text-accent-hover font-bold mt-0.5">VERIFIED</div>
+                      {cert.verifyUrl && (
+                        <div className="text-[11px] text-accent-hover font-bold mt-0.5">VERIFIED</div>
+                      )}
                     </div>
                   </div>
 
@@ -92,7 +94,7 @@ export function Certifications() {
                           label={`${cert.title} photos`}
                           speed={0.35}
                           onItemClick={(origIdx, _item, rect) =>
-                            open(gallery[origIdx], rect || null)
+                            open(gallery, origIdx, rect || null)
                           }
                         />
                       </div>
@@ -107,7 +109,7 @@ export function Certifications() {
                       href={cert.verifyUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 text-xs font-bold text-accent-hover hover:text-accent-soft transition-colors group cursor-pointer"
+                      className="inline-flex -my-3 min-h-11 lg:my-0 lg:min-h-0 items-center gap-1.5 text-xs font-bold text-accent-hover hover:text-accent-soft transition-colors group cursor-pointer"
                     >
                       <span>Verify on Credly</span>
                       <ArrowUpRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
@@ -117,9 +119,9 @@ export function Certifications() {
                       href={cert.moreUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 text-xs font-bold text-accent-hover hover:text-accent-soft transition-colors group cursor-pointer"
+                      className="inline-flex -my-3 min-h-11 lg:my-0 lg:min-h-0 items-center gap-1.5 text-xs font-bold text-accent-hover hover:text-accent-soft transition-colors group cursor-pointer"
                     >
-                      <span>See More</span>
+                      <span>{cert.moreLabel ?? "See More"}</span>
                       <ArrowUpRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                     </a>
                   ) : (
@@ -132,13 +134,8 @@ export function Certifications() {
         </div>
       </div>
 
-      {image && (
-        <LightboxModal
-          open={!!image}
-          onOpenChange={onOpenChange}
-          image={image}
-          originRect={originRect}
-        />
+      {view && (
+        <LightboxModal {...view} onStep={step} onOpenChange={onOpenChange} />
       )}
     </section>
   );

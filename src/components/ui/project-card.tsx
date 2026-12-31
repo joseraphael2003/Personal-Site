@@ -8,7 +8,11 @@ export interface ProjectCardProps {
   project: Project;
   index: number;
   headingLevel: "h2" | "h3";
-  onImageClick: (item: GalleryItem, rect: DOMRect | null) => void;
+  onImageClick: (
+    items: GalleryItem[],
+    index: number,
+    rect: DOMRect | null
+  ) => void;
 }
 
 export function ProjectCard({
@@ -98,7 +102,7 @@ export function ProjectCard({
               label={`${project.title} images`}
               speed={0.35}
               onItemClick={(origIdx, _item, rect) => {
-                onImageClick(galleryList[origIdx], rect || null);
+                onImageClick(galleryList, origIdx, rect || null);
               }}
             />
           </div>
@@ -113,7 +117,7 @@ export function ProjectCard({
               href={project.repoUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="text-muted hover:text-accent-hover transition-colors inline-flex items-center gap-1.5 group cursor-pointer"
+              className="text-muted hover:text-accent-hover transition-colors inline-flex -my-3 min-h-11 lg:my-0 lg:min-h-0 items-center gap-1.5 group cursor-pointer"
             >
               <Github className="h-4 w-4" />
               <span>Source Repository</span>
@@ -126,7 +130,7 @@ export function ProjectCard({
               href={project.liveUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="text-muted hover:text-accent-hover transition-colors inline-flex items-center gap-1.5 group cursor-pointer"
+              className="text-muted hover:text-accent-hover transition-colors inline-flex -my-3 min-h-11 lg:my-0 lg:min-h-0 items-center gap-1.5 group cursor-pointer"
             >
               <ExternalLink className="h-4 w-4" />
               <span>Live System</span>

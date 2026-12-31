@@ -196,7 +196,11 @@ export function PageTransitionProvider({ children }: { children: ReactNode }) {
       // On Back, browsers prefer an entry's `#section` over its saved scroll position,
       // so drop the hash from the entry being left.
       if (marksFromHome && window.location.hash) {
-        window.history.replaceState(window.history.state, "", pathnameRef.current);
+        window.history.replaceState(
+          window.history.state,
+          "",
+          pathnameRef.current + window.location.search
+        );
       }
 
       // Reduced motion: navigate directly, without a cover and without a lift. The

@@ -19,6 +19,7 @@
   --color-sunken: var(--sunken);
   --color-edge: var(--edge);
   --color-edge-strong: var(--edge-strong);
+  --color-edge-control: var(--edge-control);
   --color-faint: var(--faint);
   --color-ink: var(--ink);
   --color-body: var(--body);
@@ -60,12 +61,13 @@
   --sunken: #07080a;
   --edge: #262626;
   --edge-strong: #404040;
+  --edge-control: #666666;
   --faint: #525252;
   --ink: #f5f5f5;
   --body: #e5e5e5;
   --copy: #d4d4d4;
   --muted: #a3a3a3;
-  --subtle: #737373;
+  --subtle: #808080;
   --chip: #171717;
   --chip-hover: #262626;
   --on-accent: #000000;
@@ -135,6 +137,7 @@
   --sunken: #f2eee5;
   --edge: #e2ddd2;
   --edge-strong: #cfc8ba;
+  --edge-control: #8c857b;
   --faint: #a8a29e;
   --ink: #1c1917;
   --body: #292524;
@@ -211,40 +214,77 @@ footer[id] {
   outline: none;
 }
 
+:focus-visible:not([tabindex="-1"]) {
+  outline: 2px solid var(--accent-color);
+  outline-offset: 2px;
+}
+
+/* Clipped marquee region: inset focus ring so it is never cut off. */
+.marquee-region:focus-visible:not([tabindex="-1"]) {
+  outline-offset: -2px;
+}
+
+/* Marquee thumbnails clip their image child; draw the inset ring on a
+   pseudo-element above the image so it stays visible. Copies (tabindex -1) get
+   it too: closing the viewer returns focus to the one that was clicked. */
+.marquee-thumb:focus-visible {
+  outline: none;
+  position: relative;
+}
+
+.marquee-thumb:focus-visible::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  outline: 2px solid var(--accent-color);
+  outline-offset: -2px;
+  pointer-events: none;
+  z-index: 10;
+}
+
 @keyframes text-shimmer {
   0% {
-    background-position: 200% 0;
+    background-position: 100% 0;
   }
   100% {
-    background-position: -200% 0;
+    background-position: 0% 0;
   }
 }
 
 .animate-text-shimmer {
   background: linear-gradient(
     90deg,
-    color-mix(in srgb, var(--accent-hover) 70%, transparent) 0%,
-    var(--color-accent-soft) 50%,
-    color-mix(in srgb, var(--accent-hover) 70%, transparent) 100%
+    var(--accent-hover) 0%,
+    var(--accent-soft) 50%,
+    var(--accent-hover) 100%
   );
   background-size: 200% 100%;
+  background-position: 100% 0;
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
-  animation: text-shimmer 3s ease-in-out infinite;
+  animation: text-shimmer 1.6s cubic-bezier(0.22, 1, 0.36, 1) 300ms 1 forwards;
 }
 
-/* R2-a: the dark stops are deliberately translucent, so on paper they read as a
-   washed-out smudge. Light paints an opaque accent -> half-toward-paper ->
-   accent sweep instead. `background-image` (not the shorthand) keeps the base
-   rule's size and text clip. */
+/* Light theme uses opaque --accent-hover -> --accent-color -> --accent-hover
+   stops (no translucent or paper mix) so every frame clears 4.5:1. */
 .animate-text-shimmer:where([data-theme="light"], [data-theme="light"] *) {
   background-image: linear-gradient(
     90deg,
     var(--accent-hover) 0%,
-    color-mix(in srgb, var(--accent-color) 50%, var(--page)) 50%,
+    var(--accent-color) 50%,
     var(--accent-hover) 100%
   );
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-text-shimmer,
+  .animate-text-shimmer:where([data-theme="light"], [data-theme="light"] *) {
+    animation: none;
+    background: none;
+    color: var(--accent-hover);
+  }
 }
 
 /* Theme crossfade. ui/theme-toggle.tsx runs the swap inside

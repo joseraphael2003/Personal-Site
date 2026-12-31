@@ -10,8 +10,10 @@ import { ProjectCard } from "@/components/ui/project-card";
 import { useLightbox } from "@/hooks/use-lightbox";
 import { ArrowRight } from "lucide-react";
 
+const MotionLink = motion.create(Link);
+
 export function Projects() {
-  const { image, originRect, open, onOpenChange } = useLightbox();
+  const { view, open, step, onOpenChange } = useLightbox();
   const { navigate } = usePageTransition();
 
   return (
@@ -39,32 +41,26 @@ export function Projects() {
 
         {/* See All Projects Link (Compact Centered Solid Emerald Button) */}
         <div className="pt-4 flex justify-center font-text">
-          <motion.div {...pressableMotion}>
-            <Link
-              href="/projects"
-              onClick={(e) => {
-                if (!e.metaKey && !e.ctrlKey && !e.shiftKey && e.button === 0) {
-                  e.preventDefault();
-                  navigate("/projects", e);
-                }
-              }}
-              className="cursor-pointer rounded-sm bg-accent px-6 py-3 text-sm font-text font-bold text-on-accent hover:bg-accent-hover btn-accent transition-colors shadow-sm inline-flex items-center gap-2"
-            >
-              <span>View Complete Project Archive ({archiveProjects.length} Projects)</span>
-              <ArrowRight className="h-4 w-4 text-on-accent" />
-            </Link>
-          </motion.div>
+          <MotionLink
+            href="/projects"
+            onClick={(e) => {
+              if (!e.metaKey && !e.ctrlKey && !e.shiftKey && e.button === 0) {
+                e.preventDefault();
+                navigate("/projects", e);
+              }
+            }}
+            {...pressableMotion}
+            className="cursor-pointer rounded-sm bg-accent px-6 py-3 min-h-11 lg:min-h-0 text-sm font-text font-bold text-on-accent hover:bg-accent-hover btn-accent transition-colors shadow-sm inline-flex items-center gap-2"
+          >
+            <span>View Complete Project Archive ({archiveProjects.length} Projects)</span>
+            <ArrowRight className="h-4 w-4 text-on-accent" />
+          </MotionLink>
         </div>
       </div>
 
       {/* Lightbox Modal */}
-      {image && (
-        <LightboxModal
-          open={!!image}
-          onOpenChange={onOpenChange}
-          image={image}
-          originRect={originRect}
-        />
+      {view && (
+        <LightboxModal {...view} onStep={step} onOpenChange={onOpenChange} />
       )}
     </section>
   );

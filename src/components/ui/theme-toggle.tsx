@@ -65,7 +65,7 @@ export function ThemeToggle({ className = "" }: { className?: string }) {
       onClick={handleClick}
       aria-label={label}
       title={label}
-      className={`inline-flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-sm border border-edge transition-colors hover:border-edge-strong focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-edge-strong ${className}`}
+      className={`inline-flex size-11 lg:size-7 shrink-0 cursor-pointer items-center justify-center rounded-sm border border-edge-control transition-colors hover:border-muted ${className}`}
     >
       <Sun aria-hidden className="h-3.5 w-3.5 light:hidden" />
       <Moon aria-hidden className="hidden h-3.5 w-3.5 light:block" />

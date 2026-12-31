@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import Link from "next/link";
 import { archiveProjects, Project } from "@/data/portfolio";
 import { ArrowLeft, Filter } from "lucide-react";
@@ -10,19 +10,8 @@ import { usePageTransition } from "@/components/ui/page-transition";
 import { useLightbox } from "@/hooks/use-lightbox";
 
 export default function ProjectsArchivePage() {
-  const { image, originRect, open, onOpenChange } = useLightbox();
+  const { view, open, step, onOpenChange } = useLightbox();
   const { navigateBack } = usePageTransition();
-
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      // Only navigate back if no modal/dialog is currently active
-      if (e.key === "Escape" && !document.querySelector("[role='dialog']")) {
-        navigateBack("/#projects");
-      }
-    };
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [navigateBack]);
 
   const categories = [
     { label: "All", value: "ALL" },
@@ -39,7 +28,7 @@ export default function ProjectsArchivePage() {
       : archiveProjects.filter((p) => p.category === activeCategory);
 
   return (
-    <main className="min-h-[100dvh] bg-page text-body px-4 py-8 sm:px-8 sm:py-16 font-text selection:bg-accent/20 selection:text-accent-soft">
+    <main id="main" tabIndex={-1} className="min-h-[100dvh] bg-page text-body px-4 py-8 sm:px-8 sm:py-16 font-text selection:bg-accent/20 selection:text-accent-soft">
       <div className="mx-auto max-w-6xl space-y-10">
         {/* Top Back Nav */}
         <div>
@@ -51,7 +40,7 @@ export default function ProjectsArchivePage() {
                 navigateBack("/#projects");
               }
             }}
-            className="group inline-flex items-center gap-2 text-sm text-muted hover:text-accent-hover transition-colors cursor-pointer"
+            className="group inline-flex -my-3 min-h-11 lg:my-0 lg:min-h-0 items-center gap-2 text-sm text-muted hover:text-accent-hover transition-colors cursor-pointer"
           >
             <ArrowLeft className="h-4 w-4 transition-transform group-hover:-translate-x-1" />
             <span>Return to Overview</span>
@@ -61,7 +50,7 @@ export default function ProjectsArchivePage() {
         {/* Page Title (Clean, Zero Bloat) */}
         <div className="border-b border-edge pb-4">
           <h1 className="font-display text-3xl sm:text-4xl text-ink uppercase tracking-wide">
-            Project Repository
+            Projects Archive
           </h1>
         </div>
 
@@ -76,16 +65,16 @@ export default function ProjectsArchivePage() {
               key={cat.value}
               onClick={() => setActiveCategory(cat.value)}
               aria-pressed={activeCategory === cat.value}
-              className={`cursor-pointer px-3 py-1.5 text-sm rounded-sm transition-colors ${
+              className={`cursor-pointer min-h-11 lg:min-h-0 px-3 py-1.5 text-sm rounded-sm transition-colors ${
                 activeCategory === cat.value
                   ? "bg-accent text-on-accent font-bold"
-                  : "bg-chip text-muted border border-edge hover:text-body hover:bg-chip-hover"
+                  : "bg-chip text-muted border border-edge-control hover:border-muted hover:text-body hover:bg-chip-hover"
               }`}
             >
               {cat.label}
             </button>
           ))}
-          <span className="text-sm text-subtle ml-auto hidden sm:inline">
+          <span role="status" className="w-full sm:w-auto sm:ml-auto text-sm text-subtle">
             Showing {filteredProjects.length} of {archiveProjects.length} records
           </span>
         </div>
@@ -105,13 +94,8 @@ export default function ProjectsArchivePage() {
       </div>
 
       {/* Lightbox Modal */}
-      {image && (
-        <LightboxModal
-          open={!!image}
-          onOpenChange={onOpenChange}
-          image={image}
-          originRect={originRect}
-        />
+      {view && (
+        <LightboxModal {...view} onStep={step} onOpenChange={onOpenChange} />
       )}
 
     </main>

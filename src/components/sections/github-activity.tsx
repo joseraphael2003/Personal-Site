@@ -1,12 +1,11 @@
 "use client";
 
 import { useState, useEffect, useSyncExternalStore } from "react";
-import { Tooltip } from "@base-ui/react";
-import { AcronymTooltip } from "@/components/ui/tooltip";
 import { profile } from "@/data/portfolio";
 import {
   CONTRIBUTIONS_URL,
   normalizeContributions,
+  monthlyTotals,
   type ContributionData,
 } from "@/lib/github-contributions";
 import { Github, Activity, ArrowUpRight, AlertCircle } from "lucide-react";
@@ -15,6 +14,7 @@ interface GitHubActivityProps {
   initialData?: ContributionData | null;
 }
 const emptySubscribe = () => () => {};
+const MONTH_NAMES = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
 export function GitHubActivity({ initialData }: GitHubActivityProps) {
   const isClient = useSyncExternalStore(
@@ -47,6 +47,7 @@ export function GitHubActivity({ initialData }: GitHubActivityProps) {
   const showFallback = isOfflineMock || !data || !data.contributions || data.contributions.length === 0;
   // Render recent 52 weeks (364 days) or available days
   const displayDays = data?.contributions ? data.contributions.slice(-364) : [];
+  const months = monthlyTotals(displayDays);
 
   const getColorClass = (level: number) => {
     switch (level) {
@@ -78,7 +79,7 @@ export function GitHubActivity({ initialData }: GitHubActivityProps) {
             href={profile.github}
             target="_blank"
             rel="noopener noreferrer"
-            className="text-sm text-muted hover:text-accent-hover transition-colors inline-flex items-center gap-1.5"
+            className="text-sm text-muted hover:text-accent-hover transition-colors inline-flex -my-3 min-h-11 lg:my-0 lg:min-h-0 items-center gap-1.5"
           >
             <Github className="h-4 w-4" />
             <span>github.com/joseraphael2003</span>
@@ -104,7 +105,7 @@ export function GitHubActivity({ initialData }: GitHubActivityProps) {
                   href={profile.github}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="rounded-sm border border-edge-strong bg-chip px-4 py-2 text-sm text-accent-hover hover:bg-chip-hover transition-colors inline-flex items-center gap-1.5 font-bold"
+                  className="rounded-sm border border-edge-strong bg-chip px-4 py-2 text-sm text-accent-hover hover:bg-chip-hover transition-colors inline-flex min-h-11 lg:min-h-0 items-center gap-1.5 font-bold"
                 >
                   <span>View Profile on GitHub</span>
                   <ArrowUpRight className="h-4 w-4" />
@@ -131,34 +132,57 @@ export function GitHubActivity({ initialData }: GitHubActivityProps) {
               </div>
 
               {/* Grid: 52 columns x 7 days */}
-              <div className="overflow-x-auto pb-2">
-                <Tooltip.Provider delay={150}>
-                  <div
-                    className="grid grid-rows-7 grid-flow-col gap-1 min-w-[720px] max-w-full"
-                    aria-hidden="true"
-                  >
-                    {displayDays.map((day) => (
-                      <AcronymTooltip
-                        key={day.date}
-                        withProvider={false}
-                        tabIndex={-1}
-                        className="cursor-pointer inline-block"
-                        content={
-                          <span>
-                            <strong className="text-accent-hover">{day.count} contributions</strong> on{" "}
-                            {day.date}
-                          </span>
-                        }
-                      >
-                        <div
-                          className={`h-2.5 w-2.5 rounded-[1px] transition-transform hover:scale-125 ${getColorClass(
-                            day.level
-                          )}`}
-                        />
-                      </AcronymTooltip>
-                    ))}
+              <div
+                className="flex flex-row-reverse overflow-x-auto pb-2 pr-1 focus-visible:!outline-offset-[-2px]"
+                role="region"
+                aria-label="GitHub contributions for the last 52 weeks"
+                tabIndex={0}
+              >
+                <div
+                  className="grid w-full min-w-[720px] shrink-0 grid-flow-col grid-rows-7 gap-1"
+                  aria-hidden="true"
+                >
+                  {displayDays.map((day) => (
+                    <div
+                      key={day.date}
+                      title={`${day.count} contributions on ${day.date}`}
+                      className={`h-2.5 w-2.5 rounded-[1px] transition-transform hover:scale-125 ${getColorClass(
+                        day.level
+                      )}`}
+                    />
+                  ))}
+                </div>
+              </div>
+
+              <div
+                className="grid grid-cols-3 gap-2 border-t border-edge/60 pt-4 text-xs text-subtle sm:grid-cols-6 lg:grid-cols-12"
+                aria-hidden="true"
+              >
+                {months.map(({ month, total }) => (
+                  <div key={month} className="text-center font-bold text-body">
+                    {`${MONTH_NAMES[Number(month.slice(5, 7)) - 1]} ${total}`}
                   </div>
-                </Tooltip.Provider>
+                ))}
+              </div>
+
+              <div className="sr-only">
+                <table>
+                  <caption>Monthly contributions for the displayed 364 days</caption>
+                  <thead>
+                    <tr>
+                      <th>Month</th>
+                      <th>Contributions</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {months.map(({ month, total }) => (
+                      <tr key={month}>
+                        <th scope="row">{`${MONTH_NAMES[Number(month.slice(5, 7)) - 1]} ${month.slice(0, 4)}`}</th>
+                        <td>{total}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
               </div>
 
               {/* Legend */}

@@ -39,5 +39,5 @@ Enable the portfolio to showcase two distinct technical profiles from a single d
 
 ### Personal & Open-Source Projects
 - Personal projects (OpsDeck, Mnemosyne, Modular Power Supply, MuBrew) feature interactive image gallery modals.
-- Media trigger: `[View Gallery (N)]` button with a camera or photo icon.
-- Modal experience: Base UI Dialog with full keyboard navigation (Escape to close, Left/Right arrow navigation) and high-resolution figure captions.
+- Media trigger: a draggable thumbnail strip with a Pause button; clicking a thumbnail opens the viewer.
+- Modal experience: Base UI Dialog with Previous/Next buttons and keyboard navigation (Escape to close, Left/Right arrows). Captions are read by screen readers but not shown.

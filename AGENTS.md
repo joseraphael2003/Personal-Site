@@ -3,7 +3,7 @@
 ## 1. Project Overview & Identity
 - **Owner**: Jose Raphael Dichoso (Computer Engineering student, Networks major)
 - **Purpose**: Modern developer portfolio showcasing software, hardware/electronics, and leadership background.
-- **Current State**: Single `main` branch, deployed to Vercel on push.
+- **Current State**: Production runs from `main`, deployed to Vercel on push. A finished Blood rewrite is parked on the `blood` branch; it is not scheduled to replace this site.
 
 ## 2. Agent Operating Principles
 - **Inform, Don't Block**: If a user request conflicts with stack choices, conventions, or architectural decisions in this document, briefly note the discrepancy and any relevant trade-offs, then follow the user's lead. The user's directive always overrides this document.
@@ -29,7 +29,7 @@
   - `index.ts`: Database client connection (pg pool memoised on `globalThis`)
 - `src/lib/`: Shared pure helpers (`github-contributions.ts`, `motion.ts`)
 - `src/hooks/`: Reusable client hooks (`use-lightbox.ts`, `use-copy-email.ts`)
-- `public/`: Static assets (`projects/`, `certifications/`, `involvement/`, `profile.png`)
+- `public/`: Static assets: optimised WebP gallery images in `img/full/` (longest side 1600px, under 350 KB each), `profile.png` and the resume
 
 ## 5. Common Commands
 - `npm run dev` — Run development server

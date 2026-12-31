@@ -105,7 +105,13 @@ export function DraggableMarquee({
     const buildWrap = () => {
       const min = -singleSetWidth;
       const max = 0;
-      wrapValue = gsap.utils.wrap(min, max);
+      const wrap = gsap.utils.wrap(min, max);
+      // wrap(0) is `min`, which looks the same but shows the hidden copies; rest
+      // on the originals instead, so focus can return to a real thumbnail.
+      wrapValue = (val) => {
+        const wrapped = wrap(val);
+        return wrapped === min ? max : wrapped;
+      };
     };
 
     const getProgressInLoop = () => {
@@ -122,8 +128,7 @@ export function DraggableMarquee({
     };
 
     // Shows a focused thumbnail fully, moving the track as little as possible.
-    // `x` is not wrapped meanwhile: wrap(0) is -singleSetWidth, which would
-    // push the first thumbnail off screen.
+    // `x` is not wrapped meanwhile, or a thumbnail near the seam would jump away.
     const reveal = () => {
       // Browsers scroll even clipped parents to show a focused element.
       root.scrollLeft = 0;
@@ -374,7 +379,7 @@ export function DraggableMarquee({
         tabIndex={canMove ? 0 : undefined}
         role="region"
         aria-label={label}
-        className={`relative w-full overflow-hidden cursor-grab active:cursor-grabbing outline-none focus-visible:ring-1 focus-visible:ring-accent select-none ${className}`}
+        className={`marquee-region relative w-full overflow-hidden cursor-grab active:cursor-grabbing select-none ${className}`}
       >
         <div
           ref={trackRef}
@@ -389,7 +394,7 @@ export function DraggableMarquee({
                 type="button"
                 key={`${item.src}-${index}`}
                 onClick={(e) => onItemClick?.(originalIndex, item, e.currentTarget.getBoundingClientRect())}
-                className={`shrink-0 text-left transition-all rounded-sm overflow-hidden border cursor-pointer ${
+                className={`marquee-thumb shrink-0 text-left transition-all rounded-sm overflow-hidden border cursor-pointer ${
                   isSelected
                     ? "border-accent-hover ring-1 ring-accent-hover"
                     : "border-edge hover:border-edge-strong"
@@ -425,7 +430,7 @@ export function DraggableMarquee({
         >
           <span
             aria-hidden="true"
-            className="inline-flex size-6 items-center justify-center gap-[3px] rounded-sm border border-edge-strong bg-raised/90 transition-colors group-hover:border-muted group-hover:bg-chip-hover group-aria-pressed:border-accent"
+            className="inline-flex size-6 items-center justify-center gap-[3px] rounded-sm border border-edge-control bg-raised/90 transition-colors group-hover:border-muted group-hover:bg-chip-hover group-aria-pressed:border-accent"
           >
             <span className="h-2.5 w-[3px] bg-current" />
             <span className="h-2.5 w-[3px] bg-current" />
