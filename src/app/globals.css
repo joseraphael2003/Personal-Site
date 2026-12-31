@@ -225,13 +225,14 @@ footer[id] {
 }
 
 /* Marquee thumbnails clip their image child; draw the inset ring on a
-   pseudo-element above the image so it stays visible. */
-.marquee-thumb:focus-visible:not([tabindex="-1"]) {
+   pseudo-element above the image so it stays visible. Copies (tabindex -1) get
+   it too: closing the viewer returns focus to the one that was clicked. */
+.marquee-thumb:focus-visible {
   outline: none;
   position: relative;
 }
 
-.marquee-thumb:focus-visible:not([tabindex="-1"])::after {
+.marquee-thumb:focus-visible::after {
   content: "";
   position: absolute;
   inset: 0;

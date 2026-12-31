@@ -6,9 +6,10 @@ import { motion } from "framer-motion";
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
 import { GalleryItem } from "@/data/portfolio";
 
-// Shared by Close, Previous and Next.
+// Shared by Close, Previous and Next. The focus ring is inset: outside the button it
+// would sit on the dark stage, too faint in the light theme.
 const CONTROL_CLASS =
-  "cursor-pointer inline-flex size-11 items-center justify-center rounded-sm border border-edge-control bg-chip/90 text-muted hover:text-on-scrim light:hover:text-ink hover:border-muted transition-colors";
+  "cursor-pointer inline-flex size-11 items-center justify-center rounded-sm border border-edge-control bg-chip/90 text-muted hover:text-on-scrim light:hover:text-ink hover:border-muted transition-colors focus-visible:!outline-offset-[-2px]";
 
 interface LightboxModalProps {
   items: GalleryItem[];
@@ -138,7 +139,7 @@ export function LightboxModal({
                       type="button"
                       aria-label="Previous image"
                       onClick={() => step(-1)}
-                      className={`${CONTROL_CLASS} absolute left-1 sm:left-2 top-1/2 -translate-y-1/2 z-10`}
+                      className={`${CONTROL_CLASS} absolute left-2 sm:left-3 top-1/2 -translate-y-1/2 z-10`}
                     >
                       <ChevronLeft className="h-4 w-4" />
                     </button>
@@ -146,7 +147,7 @@ export function LightboxModal({
                       type="button"
                       aria-label="Next image"
                       onClick={() => step(1)}
-                      className={`${CONTROL_CLASS} absolute right-1 sm:right-2 top-1/2 -translate-y-1/2 z-10`}
+                      className={`${CONTROL_CLASS} absolute right-2 sm:right-3 top-1/2 -translate-y-1/2 z-10`}
                     >
                       <ChevronRight className="h-4 w-4" />
                     </button>
