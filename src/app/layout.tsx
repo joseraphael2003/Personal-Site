@@ -40,8 +40,8 @@ export const metadata: Metadata = {
     images: [
       {
         url: "/profile.png",
-        width: 800,
-        height: 1000,
+        width: 1254,
+        height: 1254,
         alt: "Jose Raphael V. Dichoso",
       },
     ],

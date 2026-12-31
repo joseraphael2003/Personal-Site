@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import Link from "next/link";
 import { archiveProjects, Project } from "@/data/portfolio";
 import { ArrowLeft, Filter } from "lucide-react";
@@ -12,17 +12,6 @@ import { useLightbox } from "@/hooks/use-lightbox";
 export default function ProjectsArchivePage() {
   const { view, open, step, onOpenChange } = useLightbox();
   const { navigateBack } = usePageTransition();
-
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      // Only navigate back if no modal/dialog is currently active
-      if (e.key === "Escape" && !document.querySelector("[role='dialog']")) {
-        navigateBack("/#projects");
-      }
-    };
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [navigateBack]);
 
   const categories = [
     { label: "All", value: "ALL" },
@@ -61,7 +50,7 @@ export default function ProjectsArchivePage() {
         {/* Page Title (Clean, Zero Bloat) */}
         <div className="border-b border-edge pb-4">
           <h1 className="font-display text-3xl sm:text-4xl text-ink uppercase tracking-wide">
-            Project Repository
+            Projects Archive
           </h1>
         </div>
 
@@ -85,7 +74,7 @@ export default function ProjectsArchivePage() {
               {cat.label}
             </button>
           ))}
-          <span className="text-sm text-subtle ml-auto hidden sm:inline">
+          <span role="status" className="w-full sm:w-auto sm:ml-auto text-sm text-subtle">
             Showing {filteredProjects.length} of {archiveProjects.length} records
           </span>
         </div>

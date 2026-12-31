@@ -53,7 +53,9 @@ export function Certifications() {
 
                     <div className="text-right text-xs text-subtle font-text">
                       <div>{cert.year}</div>
-                      <div className="text-[11px] text-accent-hover font-bold mt-0.5">VERIFIED</div>
+                      {cert.verifyUrl && (
+                        <div className="text-[11px] text-accent-hover font-bold mt-0.5">VERIFIED</div>
+                      )}
                     </div>
                   </div>
 
@@ -119,7 +121,7 @@ export function Certifications() {
                       rel="noopener noreferrer"
                       className="inline-flex -my-3 min-h-11 lg:my-0 lg:min-h-0 items-center gap-1.5 text-xs font-bold text-accent-hover hover:text-accent-soft transition-colors group cursor-pointer"
                     >
-                      <span>See More</span>
+                      <span>{cert.moreLabel ?? "See More"}</span>
                       <ArrowUpRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                     </a>
                   ) : (

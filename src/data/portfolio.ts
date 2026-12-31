@@ -68,6 +68,8 @@ export interface CertificationItem {
   badgeUrl: string;
   verifyUrl?: string;
   moreUrl?: string;
+  /** Link text for `moreUrl`; defaults to "See More". */
+  moreLabel?: string;
   skills?: string[];
   honors?: string;
   earner?: string;
@@ -276,6 +278,23 @@ export const flagshipProjects: Project[] = [
 export const archiveProjects: Project[] = [
   ...flagshipProjects,
   {
+    id: "heatmap",
+    title: "Naga City Incident Heat Map",
+    tagline: "Geospatial Public Safety Visualization",
+    description:
+      "Geospatial data visualization analyzing emergency and traffic incident patterns across Naga City coordinates using React, Vite, Kepler.gl, and Python data preprocessing.",
+    category: "PERSONAL",
+    confidential: false,
+    year: "Mar 2026",
+    techStack: ["React", "Vite", "Kepler.gl", "Python", "Geospatial Analysis"],
+    primaryImage: "/img/full/projects/heatmap/heatmap-1.webp",
+    galleryImages: [
+      { src: "/img/full/projects/heatmap/heatmap-1.webp", caption: "Naga City Incident Heat Map" },
+    ],
+    repoUrl: null,
+    liveUrl: null,
+  },
+  {
     id: "mubrew",
     title: "MuBrew",
     tagline: "Specialty Coffee Tracking Application",
@@ -310,23 +329,6 @@ export const archiveProjects: Project[] = [
       { src: "/img/full/projects/power-supply/psu-1.webp", caption: "Power Supply Front Panel" },
       { src: "/img/full/projects/power-supply/psu-2.webp", caption: "Modular PCB Sub-boards" },
       { src: "/img/full/projects/power-supply/psu-3.webp", caption: "Bench Testing & Voltage Calibration" },
-    ],
-    repoUrl: null,
-    liveUrl: null,
-  },
-  {
-    id: "heatmap",
-    title: "Naga City Incident Heat Map",
-    tagline: "Geospatial Public Safety Visualization",
-    description:
-      "Geospatial data visualization analyzing emergency and traffic incident patterns across Naga City coordinates using React, Vite, Kepler.gl, and Python data preprocessing.",
-    category: "PERSONAL",
-    confidential: false,
-    year: "Mar 2026",
-    techStack: ["React", "Vite", "Kepler.gl", "Python", "Geospatial Analysis"],
-    primaryImage: "/img/full/projects/heatmap/heatmap-1.webp",
-    galleryImages: [
-      { src: "/img/full/projects/heatmap/heatmap-1.webp", caption: "Naga City Incident Heat Map" },
     ],
     repoUrl: null,
     liveUrl: null,
@@ -390,6 +392,7 @@ export const certifications: CertificationItem[] = [
     honors: "Top 10% of five universities",
     moreUrl:
       "https://www.linkedin.com/posts/jdichoso2003_vitro25-vitroacademy-activity-7379857518933487616-To3N?utm_source=social_share_send&utm_medium=member_desktop_web&rcm=ACoAAFHx_o0Bmeh6Vi1Gg2tr6xBMI1dBbQ7zXC0",
+    moreLabel: "View VITRO post on LinkedIn",
     galleryImages: [
       {
         src: "/img/full/certifications/vitro-1.webp",
