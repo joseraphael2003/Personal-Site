@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Dialog } from "@base-ui/react";
 import { motion } from "framer-motion";
 import { X, Send, CheckCircle2, AlertCircle, Loader2 } from "lucide-react";
@@ -33,27 +33,35 @@ export function EmailModal({ open, onOpenChange }: EmailModalProps) {
   const submitRef = useRef<HTMLButtonElement>(null);
   const successHeadingRef = useRef<HTMLHeadingElement>(null);
   const focusNameAfterResetRef = useRef(false);
+  const closedWhileSendingRef = useRef(false);
 
+  // The control that carries the current result; null while there is none.
+  const getResultTarget = useCallback(() => {
+    if (status === "success") return successHeadingRef.current;
+    if (status !== "error") return null;
+    const fieldRef =
+      errorField === "name"
+        ? nameRef
+        : errorField === "email"
+          ? emailRef
+          : errorField === "message"
+            ? messageRef
+            : submitRef;
+    return fieldRef.current;
+  }, [errorField, status]);
+
+  // Moves focus for results that arrive while the dialog is open. On opening, the
+  // popup is not mounted yet, so `initialFocus` below does the same job.
   useEffect(() => {
     if (!open) return;
 
     if (status === "idle" && focusNameAfterResetRef.current) {
       focusNameAfterResetRef.current = false;
       nameRef.current?.focus();
-    } else if (status === "success") {
-      successHeadingRef.current?.focus();
-    } else if (status === "error") {
-      const fieldRef =
-        errorField === "name"
-          ? nameRef
-          : errorField === "email"
-            ? emailRef
-            : errorField === "message"
-              ? messageRef
-              : null;
-      (fieldRef?.current ?? submitRef.current)?.focus();
+    } else {
+      getResultTarget()?.focus();
     }
-  }, [errorField, open, status]);
+  }, [getResultTarget, open, status]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -117,8 +125,14 @@ export function EmailModal({ open, onOpenChange }: EmailModalProps) {
     setErrorField(null);
   };
 
+  const handleOpenChange = (nextOpen: boolean) => {
+    if (!nextOpen) closedWhileSendingRef.current = status === "submitting";
+    onOpenChange(nextOpen);
+  };
+
   const handleOpenChangeComplete = (isOpen: boolean) => {
-    if (isOpen || status === "submitting") return;
+    // A result that lands after closing has not been seen: keep it for the next open.
+    if (isOpen || closedWhileSendingRef.current) return;
     setStatus("idle");
     setErrorMessage("");
     setErrorField(null);
@@ -127,13 +141,14 @@ export function EmailModal({ open, onOpenChange }: EmailModalProps) {
   return (
     <Dialog.Root
       open={open}
-      onOpenChange={onOpenChange}
+      onOpenChange={handleOpenChange}
       onOpenChangeComplete={handleOpenChangeComplete}
     >
       <Dialog.Portal>
         <Dialog.Backdrop className="fixed inset-0 z-50 bg-scrim/80 light:bg-scrim/40 backdrop-blur-sm transition-opacity duration-150" />
         <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 pointer-events-none">
           <Dialog.Popup
+            initialFocus={getResultTarget}
             className="pointer-events-auto relative w-full max-w-[min(90vw,680px)] rounded-sm border border-edge-strong bg-raised p-5 sm:p-7 shadow-2xl text-body outline-none flex flex-col gap-5 max-h-[92dvh] overflow-y-auto font-text"
           >
             <motion.div
@@ -184,7 +199,7 @@ export function EmailModal({ open, onOpenChange }: EmailModalProps) {
                   </button>
                   <button
                     type="button"
-                    onClick={() => onOpenChange(false)}
+                    onClick={() => handleOpenChange(false)}
                     className="cursor-pointer min-h-11 rounded-sm bg-accent px-4 py-2 text-sm font-bold text-on-accent hover:bg-accent-hover transition-colors"
                   >
                     Close
