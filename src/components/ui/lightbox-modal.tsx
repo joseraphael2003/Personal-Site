@@ -70,7 +70,7 @@ export function LightboxModal({ open, onOpenChange, image, originRect }: Lightbo
               </Dialog.Title>
               {/* Close Button */}
               <div className="absolute top-2 right-2 sm:top-3 sm:right-3 z-20">
-                <Dialog.Close className="cursor-pointer rounded-sm border border-edge bg-chip/90 p-1.5 text-muted hover:text-on-scrim light:hover:text-ink hover:border-edge-strong transition-colors">
+                <Dialog.Close className="cursor-pointer inline-flex size-11 items-center justify-center rounded-sm border border-edge-control bg-chip/90 text-muted hover:text-on-scrim light:hover:text-ink hover:border-muted transition-colors">
                   <X className="h-4 w-4" />
                   <span className="sr-only">Close modal</span>
                 </Dialog.Close>

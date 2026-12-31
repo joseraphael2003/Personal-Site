@@ -107,7 +107,7 @@ export function Certifications() {
                       href={cert.verifyUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 text-xs font-bold text-accent-hover hover:text-accent-soft transition-colors group cursor-pointer"
+                      className="inline-flex -my-3 min-h-11 lg:my-0 lg:min-h-0 items-center gap-1.5 text-xs font-bold text-accent-hover hover:text-accent-soft transition-colors group cursor-pointer"
                     >
                       <span>Verify on Credly</span>
                       <ArrowUpRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
@@ -117,7 +117,7 @@ export function Certifications() {
                       href={cert.moreUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 text-xs font-bold text-accent-hover hover:text-accent-soft transition-colors group cursor-pointer"
+                      className="inline-flex -my-3 min-h-11 lg:my-0 lg:min-h-0 items-center gap-1.5 text-xs font-bold text-accent-hover hover:text-accent-soft transition-colors group cursor-pointer"
                     >
                       <span>See More</span>
                       <ArrowUpRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />

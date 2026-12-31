@@ -39,7 +39,7 @@ export default function ProjectsArchivePage() {
       : archiveProjects.filter((p) => p.category === activeCategory);
 
   return (
-    <main className="min-h-[100dvh] bg-page text-body px-4 py-8 sm:px-8 sm:py-16 font-text selection:bg-accent/20 selection:text-accent-soft">
+    <main id="main" tabIndex={-1} className="min-h-[100dvh] bg-page text-body px-4 py-8 sm:px-8 sm:py-16 font-text selection:bg-accent/20 selection:text-accent-soft">
       <div className="mx-auto max-w-6xl space-y-10">
         {/* Top Back Nav */}
         <div>
@@ -51,7 +51,7 @@ export default function ProjectsArchivePage() {
                 navigateBack("/#projects");
               }
             }}
-            className="group inline-flex items-center gap-2 text-sm text-muted hover:text-accent-hover transition-colors cursor-pointer"
+            className="group inline-flex -my-3 min-h-11 lg:my-0 lg:min-h-0 items-center gap-2 text-sm text-muted hover:text-accent-hover transition-colors cursor-pointer"
           >
             <ArrowLeft className="h-4 w-4 transition-transform group-hover:-translate-x-1" />
             <span>Return to Overview</span>
@@ -76,10 +76,10 @@ export default function ProjectsArchivePage() {
               key={cat.value}
               onClick={() => setActiveCategory(cat.value)}
               aria-pressed={activeCategory === cat.value}
-              className={`cursor-pointer px-3 py-1.5 text-sm rounded-sm transition-colors ${
+              className={`cursor-pointer min-h-11 lg:min-h-0 px-3 py-1.5 text-sm rounded-sm transition-colors ${
                 activeCategory === cat.value
                   ? "bg-accent text-on-accent font-bold"
-                  : "bg-chip text-muted border border-edge hover:text-body hover:bg-chip-hover"
+                  : "bg-chip text-muted border border-edge-control hover:border-muted hover:text-body hover:bg-chip-hover"
               }`}
             >
               {cat.label}

@@ -78,7 +78,7 @@ export function GitHubActivity({ initialData }: GitHubActivityProps) {
             href={profile.github}
             target="_blank"
             rel="noopener noreferrer"
-            className="text-sm text-muted hover:text-accent-hover transition-colors inline-flex items-center gap-1.5"
+            className="text-sm text-muted hover:text-accent-hover transition-colors inline-flex -my-3 min-h-11 lg:my-0 lg:min-h-0 items-center gap-1.5"
           >
             <Github className="h-4 w-4" />
             <span>github.com/joseraphael2003</span>

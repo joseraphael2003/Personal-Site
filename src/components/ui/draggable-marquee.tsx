@@ -374,7 +374,7 @@ export function DraggableMarquee({
         tabIndex={canMove ? 0 : undefined}
         role="region"
         aria-label={label}
-        className={`relative w-full overflow-hidden cursor-grab active:cursor-grabbing outline-none focus-visible:ring-1 focus-visible:ring-accent select-none ${className}`}
+        className={`marquee-region relative w-full overflow-hidden cursor-grab active:cursor-grabbing select-none ${className}`}
       >
         <div
           ref={trackRef}
@@ -389,7 +389,7 @@ export function DraggableMarquee({
                 type="button"
                 key={`${item.src}-${index}`}
                 onClick={(e) => onItemClick?.(originalIndex, item, e.currentTarget.getBoundingClientRect())}
-                className={`shrink-0 text-left transition-all rounded-sm overflow-hidden border cursor-pointer ${
+                className={`marquee-thumb shrink-0 text-left transition-all rounded-sm overflow-hidden border cursor-pointer ${
                   isSelected
                     ? "border-accent-hover ring-1 ring-accent-hover"
                     : "border-edge hover:border-edge-strong"
@@ -425,7 +425,7 @@ export function DraggableMarquee({
         >
           <span
             aria-hidden="true"
-            className="inline-flex size-6 items-center justify-center gap-[3px] rounded-sm border border-edge-strong bg-raised/90 transition-colors group-hover:border-muted group-hover:bg-chip-hover group-aria-pressed:border-accent"
+            className="inline-flex size-6 items-center justify-center gap-[3px] rounded-sm border border-edge-control bg-raised/90 transition-colors group-hover:border-muted group-hover:bg-chip-hover group-aria-pressed:border-accent"
           >
             <span className="h-2.5 w-[3px] bg-current" />
             <span className="h-2.5 w-[3px] bg-current" />

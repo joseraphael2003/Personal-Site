@@ -7,6 +7,7 @@ import { profile } from "@/data/portfolio";
 import { EmailModalProvider } from "@/components/providers/email-modal-provider";
 import { MotionProvider } from "@/components/providers/motion-provider";
 import { PageTransitionProvider } from "@/components/ui/page-transition";
+import { SkipLink } from "@/components/ui/skip-link";
 
 const dotGothic = DotGothic16({
   weight: "400",
@@ -90,6 +91,7 @@ export default function RootLayout({
         />
       </head>
       <body className="font-text bg-page text-body antialiased selection:bg-accent/20 selection:text-accent-soft min-h-screen">
+        <SkipLink />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}

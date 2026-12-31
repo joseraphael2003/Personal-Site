@@ -88,7 +88,7 @@ export function EmailModal({ open, onOpenChange }: EmailModalProps) {
                   Quick Email
                 </Dialog.Title>
               </div>
-              <Dialog.Close className="cursor-pointer rounded-sm border border-edge p-1.5 text-muted hover:text-ink hover:bg-chip-hover transition-colors">
+              <Dialog.Close className="cursor-pointer inline-flex size-11 items-center justify-center rounded-sm border border-edge-control hover:border-muted text-muted hover:text-ink hover:bg-chip-hover transition-colors">
                 <X className="h-4 w-4" />
                 <span className="sr-only">Close</span>
               </Dialog.Close>

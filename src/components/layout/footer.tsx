@@ -29,7 +29,7 @@ export function Footer() {
           <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
             <button
               onClick={copyEmail}
-              className="cursor-pointer rounded-sm border border-edge-strong bg-chip px-4 py-3 text-sm text-body hover:bg-chip-hover hover:text-ink transition-colors inline-flex items-center justify-center gap-2 font-bold"
+              className="cursor-pointer rounded-sm border border-edge-strong bg-chip px-4 py-3 min-h-11 lg:min-h-0 text-sm text-body hover:bg-chip-hover hover:text-ink transition-colors inline-flex items-center justify-center gap-2 font-bold"
             >
               {copied ? (
                 <>
@@ -43,17 +43,19 @@ export function Footer() {
                 </>
               )}
             </button>
+            <span role="status" className="sr-only">
+              {copied ? "Email copied to clipboard" : ""}
+            </span>
 
-            <motion.div {...pressableMotion}>
-              <button
-                type="button"
-                onClick={openEmailModal}
-                className="cursor-pointer rounded-sm bg-accent px-5 py-3 text-sm font-bold text-on-accent hover:bg-accent-hover btn-accent transition-colors inline-flex items-center justify-center gap-1.5 shadow-sm"
-              >
-                <Mail className="h-4 w-4 text-on-accent" />
-                <span>Send Email</span>
-              </button>
-            </motion.div>
+            <motion.button
+              type="button"
+              onClick={openEmailModal}
+              {...pressableMotion}
+              className="self-start sm:self-auto cursor-pointer rounded-sm bg-accent px-5 py-3 min-h-11 lg:min-h-0 text-sm font-bold text-on-accent hover:bg-accent-hover btn-accent transition-colors inline-flex items-center justify-center gap-1.5 shadow-sm"
+            >
+              <Mail className="h-4 w-4 text-on-accent" />
+              <span>Send Email</span>
+            </motion.button>
           </div>
         </div>
 
@@ -78,7 +80,7 @@ export function Footer() {
                 href={profile.github}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="hover:text-accent-hover transition-colors inline-flex items-center gap-1"
+                className="hover:text-accent-hover transition-colors inline-flex -my-3 min-h-11 lg:my-0 lg:min-h-0 items-center gap-1"
               >
                 <Github className="h-4 w-4" />
                 <span>GitHub</span>
@@ -88,7 +90,7 @@ export function Footer() {
                 href={profile.linkedin}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="hover:text-accent-hover transition-colors inline-flex items-center gap-1"
+                className="hover:text-accent-hover transition-colors inline-flex -my-3 min-h-11 lg:my-0 lg:min-h-0 items-center gap-1"
               >
                 <Linkedin className="h-4 w-4" />
                 <span>LinkedIn</span>
