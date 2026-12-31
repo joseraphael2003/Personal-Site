@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useCallback, useRef } from "react";
+import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { profile } from "@/data/portfolio";
 import { useEmailModal } from "@/components/providers/email-modal-provider";
@@ -10,16 +10,39 @@ import { pressableMotion } from "@/lib/motion";
 import { Menu, X, Mail } from "lucide-react";
 import { motion, useMotionValue, useSpring } from "framer-motion";
 
+const NAV_LINKS = [
+  { label: "Work", id: "work" },
+  { label: "Projects", id: "projects" },
+  { label: "Skills", id: "skills" },
+  { label: "Education", id: "education" },
+  { label: "Certs", id: "certifications" },
+  { label: "Involvement", id: "involvement" },
+  { label: "Contact", id: "contact" },
+];
+
+const MotionLink = motion.create(Link);
+
+const scrollBehavior = (): ScrollBehavior =>
+  window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
+
+/** Scrolls and moves focus to a section; the <Link> (`scroll={false}`) only updates the
+ *  URL. Smooth scrolling stays out of the global CSS, where it would also animate the
+ *  scroll restoration on Back. */
+function goToSection(e: React.MouseEvent<HTMLAnchorElement>, id: string) {
+  if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+  const section = document.getElementById(id);
+  section?.focus({ preventScroll: true });
+  section?.scrollIntoView({ behavior: scrollBehavior() });
+}
+
 function MagneticNavLink({
   label,
   id,
   isActive,
-  onClick,
 }: {
   label: string;
   id: string;
   isActive: boolean;
-  onClick: (e: React.MouseEvent<HTMLAnchorElement>) => void;
 }) {
   const x = useMotionValue(0);
   const y = useMotionValue(0);
@@ -43,9 +66,10 @@ function MagneticNavLink({
   };
 
   return (
-    <motion.a
+    <MotionLink
       href={`#${id}`}
-      onClick={onClick}
+      scroll={false}
+      onClick={(e) => goToSection(e, id)}
       onPointerMove={handlePointerMove}
       onPointerLeave={reset}
       style={{ x: springX, y: springY }}
@@ -62,7 +86,7 @@ function MagneticNavLink({
         />
       )}
       <span className="relative z-10">{label}</span>
-    </motion.a>
+    </MotionLink>
   );
 }
 
@@ -71,184 +95,186 @@ export function Header() {
   const [activeSection, setActiveSection] = useState<string>("");
   const { openEmailModal } = useEmailModal();
 
-  const navLinks = [
-    { label: "Work", id: "work" },
-    { label: "Projects", id: "projects" },
-    { label: "Skills", id: "skills" },
-    { label: "Education", id: "education" },
-    { label: "Certs", id: "certifications" },
-    { label: "Involvement", id: "involvement" },
-    { label: "Contact", id: "contact" },
-  ];
+  const toggleRef = useRef<HTMLButtonElement>(null);
+  const drawerRef = useRef<HTMLElement>(null);
 
-  const handleScrollTo = useCallback((e: React.MouseEvent<HTMLAnchorElement>, targetId: string) => {
-    e.preventDefault();
-    setMobileMenuOpen(false);
-
-    const elem = document.getElementById(targetId);
-    if (elem) {
-      const yOffset = -64;
-      const y = elem.getBoundingClientRect().top + window.pageYOffset + yOffset;
-      window.scrollTo({ top: y, behavior: "smooth" });
-    }
-  }, []);
-
-  const lastObservedSection = useRef<string>("work");
-
+  // Highlight the last section whose top has passed 40% of the viewport; Contact is
+  // too short to get there, so the page bottom counts as Contact.
   useEffect(() => {
-    const sectionIds = ["work", "projects", "skills", "education", "certifications", "involvement", "contact"];
-    const elements = sectionIds
-      .map((id) => document.getElementById(id))
-      .filter((el): el is HTMLElement => el !== null);
-
-    if (elements.length === 0) return;
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            lastObservedSection.current = entry.target.id;
-            const atBottom =
-              window.innerHeight + window.scrollY >=
-              document.documentElement.scrollHeight - 90;
-            if (!atBottom) {
-              setActiveSection(entry.target.id);
-            }
-          }
-        });
-      },
-      {
-        rootMargin: "-20% 0px -60% 0px",
-        threshold: 0,
-      }
-    );
-
-    elements.forEach((el) => observer.observe(el));
-
-    const handleScroll = () => {
-      const atBottom =
-        window.innerHeight + window.scrollY >=
-        document.documentElement.scrollHeight - 90;
-      if (atBottom) {
+    const syncActiveSection = () => {
+      const { innerHeight, scrollY } = window;
+      if (innerHeight + scrollY >= document.documentElement.scrollHeight - 90) {
         setActiveSection("contact");
-      } else if (lastObservedSection.current) {
-        setActiveSection(lastObservedSection.current);
+        return;
       }
+      const passed = NAV_LINKS.findLast(({ id }) => {
+        const section = document.getElementById(id);
+        return section !== null && section.getBoundingClientRect().top < innerHeight * 0.4;
+      });
+      setActiveSection(passed?.id ?? "");
     };
 
-    window.addEventListener("scroll", handleScroll, { passive: true });
+    const frame = requestAnimationFrame(syncActiveSection);
+    window.addEventListener("scroll", syncActiveSection, { passive: true });
+    window.addEventListener("resize", syncActiveSection);
 
     return () => {
-      observer.disconnect();
-      window.removeEventListener("scroll", handleScroll);
+      cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", syncActiveSection);
+      window.removeEventListener("resize", syncActiveSection);
     };
   }, []);
 
+  useEffect(() => {
+    if (!mobileMenuOpen) return;
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      toggleRef.current?.focus();
+      setMobileMenuOpen(false);
+    };
+    document.addEventListener("keydown", handleKeyDown);
+    return () => document.removeEventListener("keydown", handleKeyDown);
+  }, [mobileMenuOpen]);
+
+  // Focus moved to something outside the open menu (a null target is a tap or a
+  // window switch, which the backdrop handles).
+  const handleMenuBlur = (e: React.FocusEvent) => {
+    const next = e.relatedTarget;
+    if (!next || drawerRef.current?.contains(next) || toggleRef.current?.contains(next)) return;
+    setMobileMenuOpen(false);
+  };
+
   return (
-    <header className="sticky top-0 z-40 w-full border-b border-edge bg-page/90 backdrop-blur-md">
-      <div className="mx-auto flex h-14 max-w-6xl items-center justify-between px-4 sm:px-8">
-        {/* Left: Identity */}
-        <div className="flex items-center gap-3">
-          <Link
-            href="/"
-            onClick={(e) => {
-              if (window.location.pathname === "/") {
-                e.preventDefault();
-                window.scrollTo({ top: 0, behavior: "smooth" });
-              }
-            }}
-            className="group flex items-baseline gap-2 cursor-pointer"
-          >
-            <span className="font-display text-lg sm:text-xl text-ink tracking-wide group-hover:text-accent-hover transition-colors">
-              {profile.name}
-            </span>
-          </Link>
-        </div>
-
-        {/* Center: Desktop Navigation with Magnet Tabs & Sliding LayoutId Pill */}
-        <nav className="hidden lg:flex items-center gap-1 font-text text-muted">
-          {navLinks.map((link) => (
-            <MagneticNavLink
-              key={link.id}
-              id={link.id}
-              label={link.label}
-              isActive={activeSection === link.id}
-              onClick={(e) => handleScrollTo(e, link.id)}
-            />
-          ))}
-          <ThemeToggle className="ml-1" />
-          <AccentCycle />
-        </nav>
-
-        {/* Right: Availability & Action */}
-        <div className="hidden lg:flex items-center gap-4">
-          <motion.div {...pressableMotion}>
-            <button
-              type="button"
-              onClick={openEmailModal}
-              className="cursor-pointer rounded-sm bg-accent px-3.5 py-1.5 text-sm font-text font-bold text-on-accent hover:bg-accent-hover btn-accent transition-colors inline-flex items-center gap-1.5 shadow-sm"
-            >
-              <Mail className="h-3.5 w-3.5 text-on-accent" />
-              <span>Quick Email</span>
-            </button>
-          </motion.div>
-        </div>
-        {/* Mobile / Tablet menu button */}
-        <button
-          onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-          className="lg:hidden cursor-pointer rounded-sm border border-edge p-1.5 text-muted hover:text-ink"
-          aria-label="Toggle menu"
-          aria-expanded={mobileMenuOpen}
-          aria-controls="mobile-nav-drawer"
-        >
-          {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-        </button>
-      </div>
-
-      {/* Mobile drawer */}
+    <>
+      {/* Outside the header: its backdrop-filter would contain a fixed child. */}
       {mobileMenuOpen && (
-        <div id="mobile-nav-drawer" className="lg:hidden border-b border-edge bg-raised px-4 py-4 font-text text-sm space-y-3">
-          <div className="flex flex-col gap-2.5 pt-1">
-            {navLinks.map((link) => {
-              const isActive = activeSection === link.id;
-              return (
-                <div key={link.id} className="flex items-center justify-between gap-3">
-                  <a
-                    href={`#${link.id}`}
-                    onClick={(e) => handleScrollTo(e, link.id)}
-                    aria-current={isActive ? "location" : undefined}
-                    className={`py-1 transition-colors cursor-pointer ${
-                      isActive ? "text-accent-hover font-bold" : "text-copy hover:text-accent-hover"
-                    }`}
-                  >
-                    {link.label}
-                  </a>
-                </div>
-              );
-            })}
-          </div>
-
-          {/* Theme and accent controls (Mobile) */}
-          <div className="flex items-center gap-2 pt-2 border-t border-edge">
-            <ThemeToggle />
-            <AccentCycle />
-          </div>
-
-          <div className="pt-2 border-t border-edge flex justify-end items-center text-sm">
-            <button
-              type="button"
-              onClick={() => {
-                setMobileMenuOpen(false);
-                openEmailModal();
-              }}
-              className="text-accent-hover flex items-center gap-1.5 font-bold cursor-pointer"
-            >
-              <Mail className="h-3.5 w-3.5" />
-              <span>Quick Email</span>
-            </button>
-          </div>
-        </div>
+        <div
+          aria-hidden="true"
+          onClick={() => setMobileMenuOpen(false)}
+          className="fixed inset-0 z-30 bg-scrim/50 lg:hidden"
+        />
       )}
-    </header>
+      <header className="sticky top-0 z-40 w-full border-b border-edge bg-page/90 backdrop-blur-md">
+        <div className="mx-auto flex h-14 max-w-6xl items-center justify-between px-4 sm:px-8">
+          {/* Left: Identity */}
+          <div className="flex items-center gap-3">
+            <Link
+              href="/"
+              onClick={(e) => {
+                if (window.location.pathname === "/") {
+                  e.preventDefault();
+                  window.scrollTo({ top: 0, behavior: scrollBehavior() });
+                  window.history.replaceState(null, "", "/");
+                }
+              }}
+              className="group flex items-baseline gap-2 cursor-pointer"
+            >
+              <span className="font-display text-lg sm:text-xl text-ink tracking-wide group-hover:text-accent-hover transition-colors">
+                {profile.name}
+              </span>
+            </Link>
+          </div>
+
+          {/* Center: Desktop Navigation with Magnet Tabs & Sliding LayoutId Pill */}
+          <nav aria-label="Main" className="hidden lg:flex items-center gap-1 font-text text-muted">
+            {NAV_LINKS.map((link) => (
+              <MagneticNavLink
+                key={link.id}
+                id={link.id}
+                label={link.label}
+                isActive={activeSection === link.id}
+              />
+            ))}
+            <ThemeToggle className="ml-1" />
+            <AccentCycle />
+          </nav>
+
+          {/* Right: Availability & Action */}
+          <div className="hidden lg:flex items-center gap-4">
+            <motion.div {...pressableMotion}>
+              <button
+                type="button"
+                onClick={openEmailModal}
+                className="cursor-pointer rounded-sm bg-accent px-3.5 py-1.5 text-sm font-text font-bold text-on-accent hover:bg-accent-hover btn-accent transition-colors inline-flex items-center gap-1.5 shadow-sm"
+              >
+                <Mail className="h-3.5 w-3.5 text-on-accent" />
+                <span>Quick Email</span>
+              </button>
+            </motion.div>
+          </div>
+          {/* Mobile / Tablet menu button */}
+          <button
+            ref={toggleRef}
+            type="button"
+            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+            onBlur={handleMenuBlur}
+            className="lg:hidden cursor-pointer rounded-sm border border-edge p-1.5 text-muted hover:text-ink"
+            aria-label="Toggle menu"
+            aria-expanded={mobileMenuOpen}
+            aria-controls="mobile-nav-drawer"
+          >
+            {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+          </button>
+        </div>
+
+        {/* Mobile drawer */}
+        {mobileMenuOpen && (
+          <nav
+            ref={drawerRef}
+            id="mobile-nav-drawer"
+            aria-label="Main"
+            onBlur={handleMenuBlur}
+            className="absolute inset-x-0 top-full max-h-[calc(100dvh-3.5rem)] overflow-y-auto lg:hidden border-b border-edge bg-raised px-4 py-4 font-text text-sm space-y-3"
+          >
+            <div className="flex flex-col gap-2.5 pt-1">
+              {NAV_LINKS.map((link) => {
+                const isActive = activeSection === link.id;
+                return (
+                  <div key={link.id} className="flex items-center justify-between gap-3">
+                    <Link
+                      href={`#${link.id}`}
+                      scroll={false}
+                      onClick={(e) => {
+                        goToSection(e, link.id);
+                        setMobileMenuOpen(false);
+                      }}
+                      aria-current={isActive ? "location" : undefined}
+                      className={`py-1 transition-colors cursor-pointer ${
+                        isActive ? "text-accent-hover font-bold" : "text-copy hover:text-accent-hover"
+                      }`}
+                    >
+                      {link.label}
+                    </Link>
+                  </div>
+                );
+              })}
+            </div>
+
+            {/* Theme and accent controls (Mobile) */}
+            <div className="flex items-center gap-2 pt-2 border-t border-edge">
+              <ThemeToggle />
+              <AccentCycle />
+            </div>
+
+            <div className="pt-2 border-t border-edge flex justify-end items-center text-sm">
+              <button
+                type="button"
+                onClick={() => {
+                  // This button unmounts with the drawer; the dialog returns focus to
+                  // whatever had it on opening, so hand it to the toggle first.
+                  toggleRef.current?.focus();
+                  setMobileMenuOpen(false);
+                  openEmailModal();
+                }}
+                className="text-accent-hover flex items-center gap-1.5 font-bold cursor-pointer"
+              >
+                <Mail className="h-3.5 w-3.5" />
+                <span>Quick Email</span>
+              </button>
+            </div>
+          </nav>
+        )}
+      </header>
+    </>
   );
 }

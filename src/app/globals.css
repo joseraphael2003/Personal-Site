@@ -200,6 +200,17 @@ body {
   color: var(--body);
 }
 
+/* Section links land below the sticky header. */
+section[id],
+footer[id] {
+  scroll-margin-top: 4rem;
+}
+
+/* Script-only focus targets: they take focus after a link jump, not by Tab. */
+[tabindex="-1"]:focus {
+  outline: none;
+}
+
 @keyframes text-shimmer {
   0% {
     background-position: 200% 0;

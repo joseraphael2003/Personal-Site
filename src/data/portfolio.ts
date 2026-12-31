@@ -173,7 +173,7 @@ export const flagshipProjects: Project[] = [
     category: "COMMISSIONED",
     confidential: true,
     year: "Sep 2026",
-    techStack: ["Python", "FastAPI", "Airtable API", "Telegram Bot API", "Apify", "Cron"],
+    techStack: ["Next.js", "React", "PostgreSQL"],
   },
   {
     id: "reddit-apify-actor",

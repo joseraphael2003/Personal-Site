@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Image from "next/image";
 import gsap from "gsap";
 import Draggable from "gsap/Draggable";
@@ -13,40 +13,46 @@ if (typeof window !== "undefined") {
 interface DraggableMarqueeProps {
   items: GalleryItem[];
   speed?: number;
-  repeatCount?: number;
   className?: string;
   itemClassName?: string;
   pauseOnHover?: boolean;
   onItemClick?: (index: number, item?: GalleryItem, rect?: DOMRect) => void;
   selectedIndex?: number;
-  label?: string;
+  /** Names the region and its Pause button, e.g. "VITRO photos". */
+  label: string;
 }
 
 export function DraggableMarquee({
   items = [],
   speed = 0.6,
-  repeatCount = 3,
   className = "",
   itemClassName = "",
   pauseOnHover = true,
   onItemClick,
   selectedIndex,
-  label = "Image marquee. Drag horizontally or use arrow keys.",
+  label,
 }: DraggableMarqueeProps) {
   const rootRef = useRef<HTMLDivElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
   const dragRef = useRef<Draggable | null>(null);
+  const pauseRef = useRef<HTMLButtonElement>(null);
   // Read inside the GSAP ticker so a preference/visibility change never
   // re-creates the Draggable + ticker setup below.
   const prefersReducedMotionRef = useRef(false);
   const isVisibleRef = useRef(true);
+  const pausedRef = useRef(false);
+  // The control keyboard focus is on (the region or a thumbnail), if any.
+  const keyboardFocusRef = useRef<HTMLElement | null>(null);
+  const [paused, setPaused] = useState(false);
+  // How many sets of `items` are rendered; follows the measured width.
+  const [copies, setCopies] = useState(3);
+  const canMove = items.length > 1;
 
   // Duplicate items to enable continuous wrapping
   const duplicatedItems = useMemo(() => {
-    if (!items.length) return [];
     if (items.length <= 1) return items;
-    return Array.from({ length: repeatCount }).flatMap(() => items);
-  }, [items, repeatCount]);
+    return Array.from({ length: copies }).flatMap(() => items);
+  }, [items, copies]);
 
   useEffect(() => {
     const query = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -89,7 +95,6 @@ export function DraggableMarquee({
     let resizeRaf: number | null = null;
 
     let wrapValue = (val: number) => val;
-    const observers: ResizeObserver[] = [];
     const setX = gsap.quickSetter(track, "x", "px");
 
     const getGap = () => {
@@ -116,6 +121,39 @@ export function DraggableMarquee({
       return (wrapped - min) / range;
     };
 
+    // Shows a focused thumbnail fully, moving the track as little as possible.
+    // `x` is not wrapped meanwhile: wrap(0) is -singleSetWidth, which would
+    // push the first thumbnail off screen.
+    const reveal = () => {
+      // Browsers scroll even clipped parents to show a focused element.
+      root.scrollLeft = 0;
+      const target = keyboardFocusRef.current;
+      if (!target || target === root) return;
+
+      const rootRect = root.getBoundingClientRect();
+      const targetRect = target.getBoundingClientRect();
+      const offset = targetRect.left - track.getBoundingClientRect().left;
+      // Keep clear of the Pause control painted over the right-hand corner
+      // (an empty rect when it is hidden for reduced motion).
+      const control = pauseRef.current?.firstElementChild?.getBoundingClientRect();
+      const covered = control?.width ? rootRect.right - control.left : 0;
+      const min = -offset;
+      const max = Math.min(0, rootRect.width - covered - targetRect.width - offset);
+
+      // `x` and `x - singleSetWidth` look the same: start from the nearer one.
+      const near = gsap.utils.clamp(min, max, x);
+      const far = gsap.utils.clamp(min, max, x - singleSetWidth);
+      x =
+        Math.abs(far - (x - singleSetWidth)) < Math.abs(near - x) ? far : near;
+      setX(x);
+    };
+
+    const hold = (element: HTMLElement) => {
+      keyboardFocusRef.current = element;
+      throwVelocity = 0;
+      reveal();
+    };
+
     const setProgressInLoop = (progress: number) => {
       if (!singleSetWidth) return;
       const min = -singleSetWidth;
@@ -131,8 +169,7 @@ export function DraggableMarquee({
 
     const measure = () => {
       const children = Array.from(track.children) as HTMLElement[];
-      const setSize = Math.floor(children.length / repeatCount);
-      const firstSetChildren = children.slice(0, setSize);
+      const firstSetChildren = children.slice(0, items.length);
       const gap = getGap();
 
       if (!firstSetChildren.length) return;
@@ -146,7 +183,10 @@ export function DraggableMarquee({
       singleSetWidth = widths + gap * firstSetChildren.length;
       buildWrap();
 
-      if (!Number.isFinite(prevProgress)) {
+      const held = keyboardFocusRef.current;
+      if (held && held !== root) {
+        reveal();
+      } else if (!Number.isFinite(prevProgress)) {
         x = wrapValue(0);
         setX(x);
       } else {
@@ -158,15 +198,29 @@ export function DraggableMarquee({
       if (resizeRaf) cancelAnimationFrame(resizeRaf);
       resizeRaf = requestAnimationFrame(() => {
         measure();
+        if (singleSetWidth > 0) {
+          // Enough sets to fill the root while one of them scrolls past.
+          setCopies(
+            Math.max(3, Math.ceil(root.clientWidth / singleSetWidth) + 1)
+          );
+        }
       });
     };
 
     const update = () => {
       const prefersReducedMotion = prefersReducedMotionRef.current;
+      // A shrinking clone count can remove the focused node without a focusout.
+      if (keyboardFocusRef.current && !keyboardFocusRef.current.isConnected) {
+        keyboardFocusRef.current = null;
+      }
+      const isHeld = keyboardFocusRef.current !== null;
+      const isStopped = pausedRef.current || isHeld;
+      if (isStopped) throwVelocity = 0;
 
       if (!isDragging) {
         // Auto-advance only while visible and only when motion is welcome.
         if (
+          !isStopped &&
           !prefersReducedMotion &&
           isVisibleRef.current &&
           !(pauseOnHover && isPointerOver)
@@ -181,7 +235,7 @@ export function DraggableMarquee({
           throwVelocity = 0;
         }
       }
-      x = wrapValue(x);
+      if (!isHeld) x = wrapValue(x);
       setX(x);
     };
 
@@ -240,24 +294,57 @@ export function DraggableMarquee({
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
       event.preventDefault();
-      x = wrapValue(x + (event.key === "ArrowLeft" ? 1 : -1) * root.clientWidth * 0.35);
-      throwVelocity = 0;
-      setX(x);
+      const direction = event.key === "ArrowLeft" ? -1 : 1;
+      const target = event.target as HTMLElement;
+
+      if (target === root) {
+        hold(root);
+        x = wrapValue(x - direction * root.clientWidth * 0.35);
+        setX(x);
+        return;
+      }
+
+      // On a thumbnail: step through the originals, stopping at the ends.
+      const children = Array.from(track.children) as HTMLElement[];
+      const current = children.indexOf(target) % items.length;
+      const next =
+        children[gsap.utils.clamp(0, items.length - 1, current + direction)];
+      next.focus({ preventScroll: true });
+      // A thumbnail focused by mouse may not count as focus-visible yet.
+      hold(next);
+    };
+
+    const handleFocusIn = (event: FocusEvent) => {
+      const target = event.target as HTMLElement;
+      if (target.matches(":focus-visible")) hold(target);
+    };
+    const handleFocusOut = () => {
+      keyboardFocusRef.current = null;
+    };
+    // The focus scroll can land after `focusin`; the root never scrolls.
+    const handleScroll = () => {
+      root.scrollLeft = 0;
     };
 
     root.addEventListener("keydown", handleKeyDown);
+    root.addEventListener("focusin", handleFocusIn);
+    root.addEventListener("focusout", handleFocusOut);
+    root.addEventListener("scroll", handleScroll);
     window.addEventListener("resize", scheduleMeasure);
 
-    const trackObserver = new ResizeObserver(() => {
+    const sizeObserver = new ResizeObserver(() => {
       scheduleMeasure();
     });
-    trackObserver.observe(track);
-    observers.push(trackObserver);
+    sizeObserver.observe(root);
+    sizeObserver.observe(track);
 
     gsap.ticker.add(update);
 
     return () => {
       root.removeEventListener("keydown", handleKeyDown);
+      root.removeEventListener("focusin", handleFocusIn);
+      root.removeEventListener("focusout", handleFocusOut);
+      root.removeEventListener("scroll", handleScroll);
       window.removeEventListener("resize", scheduleMeasure);
       if (pauseOnHover) {
         root.removeEventListener("mouseenter", handleMouseEnter);
@@ -265,59 +352,86 @@ export function DraggableMarquee({
       }
       gsap.ticker.remove(update);
       if (resizeRaf) cancelAnimationFrame(resizeRaf);
-      observers.forEach((obs) => obs.disconnect());
+      sizeObserver.disconnect();
       if (dragRef.current) {
         dragRef.current.kill();
         dragRef.current = null;
       }
     };
-  }, [items, speed, repeatCount, pauseOnHover]);
+  }, [items, speed, pauseOnHover]);
 
   if (!items.length) return null;
 
-  return (
-    <div
-      ref={rootRef}
-      tabIndex={0}
-      role="region"
-      aria-label={label}
-      className={`relative w-full overflow-hidden cursor-grab active:cursor-grabbing outline-none focus-visible:ring-1 focus-visible:ring-accent select-none ${className}`}
-    >
-      <div
-        ref={trackRef}
-        className="flex w-max items-center gap-3 py-1 will-change-transform"
-      >
-        {duplicatedItems.map((item, index) => {
-          const originalIndex = index % items.length;
-          const isSelected = selectedIndex === originalIndex;
+  const togglePaused = () => {
+    pausedRef.current = !pausedRef.current;
+    setPaused(pausedRef.current);
+  };
 
-          return (
-            <button
-              type="button"
-              key={`${item.src}-${index}`}
-              onClick={(e) => onItemClick?.(originalIndex, item, e.currentTarget.getBoundingClientRect())}
-              className={`shrink-0 text-left transition-all rounded-sm overflow-hidden border cursor-pointer ${
-                isSelected
-                  ? "border-accent-hover ring-1 ring-accent-hover"
-                  : "border-edge hover:border-edge-strong"
-              } ${itemClassName}`}
-              aria-label={item.caption || `Image ${originalIndex + 1}`}
-              aria-hidden={index >= items.length ? "true" : undefined}
-              tabIndex={index >= items.length ? -1 : 0}
-            >
-              <div className="relative aspect-video w-32 sm:w-40 lg:w-44 bg-chip">
-                <Image
-                  src={item.src}
-                  alt={item.caption || "Thumbnail"}
-                  fill
-                  sizes="180px"
-                  className="object-cover"
-                />
-              </div>
-            </button>
-          );
-        })}
+  return (
+    <div className="relative">
+      <div
+        ref={rootRef}
+        tabIndex={canMove ? 0 : undefined}
+        role="region"
+        aria-label={label}
+        className={`relative w-full overflow-hidden cursor-grab active:cursor-grabbing outline-none focus-visible:ring-1 focus-visible:ring-accent select-none ${className}`}
+      >
+        <div
+          ref={trackRef}
+          className="flex w-max items-center gap-3 py-1 will-change-transform"
+        >
+          {duplicatedItems.map((item, index) => {
+            const originalIndex = index % items.length;
+            const isSelected = selectedIndex === originalIndex;
+
+            return (
+              <button
+                type="button"
+                key={`${item.src}-${index}`}
+                onClick={(e) => onItemClick?.(originalIndex, item, e.currentTarget.getBoundingClientRect())}
+                className={`shrink-0 text-left transition-all rounded-sm overflow-hidden border cursor-pointer ${
+                  isSelected
+                    ? "border-accent-hover ring-1 ring-accent-hover"
+                    : "border-edge hover:border-edge-strong"
+                } ${itemClassName}`}
+                aria-label={item.caption || `Image ${originalIndex + 1}`}
+                aria-hidden={index >= items.length ? "true" : undefined}
+                tabIndex={index >= items.length ? -1 : 0}
+              >
+                <div className="relative aspect-video w-32 sm:w-40 lg:w-44 bg-chip">
+                  <Image
+                    src={item.src}
+                    alt={item.caption || "Thumbnail"}
+                    fill
+                    sizes="180px"
+                    className="object-cover"
+                  />
+                </div>
+              </button>
+            );
+          })}
+        </div>
       </div>
+
+      {/* Outside the region: a 44px target around a 24px painted control. */}
+      {canMove && (
+        <button
+          ref={pauseRef}
+          type="button"
+          onClick={togglePaused}
+          aria-label={`Pause ${label}`}
+          aria-pressed={paused}
+          className="group absolute right-0 bottom-0 inline-flex size-11 cursor-pointer items-end justify-end p-1.5 text-body hover:text-ink aria-pressed:text-accent-hover motion-reduce:hidden"
+        >
+          <span
+            aria-hidden="true"
+            className="inline-flex size-6 items-center justify-center gap-[3px] rounded-sm border border-edge-strong bg-raised/90 transition-colors group-hover:border-muted group-hover:bg-chip-hover group-aria-pressed:border-accent"
+          >
+            <span className="h-2.5 w-[3px] bg-current" />
+            <span className="h-2.5 w-[3px] bg-current" />
+          </span>
+        </button>
+      )}
     </div>
   );
 }

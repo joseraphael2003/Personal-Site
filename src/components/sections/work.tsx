@@ -111,7 +111,7 @@ export function Work() {
   const historicalRoles = workExperience.slice(1);
 
   return (
-    <section id="work" className="w-full border-b border-edge/80 bg-page py-10 sm:py-16 lg:py-24">
+    <section id="work" tabIndex={-1} className="w-full border-b border-edge/80 bg-page py-10 sm:py-16 lg:py-24">
       <div className="mx-auto max-w-6xl px-4 sm:px-8 space-y-10 font-text">
         {/* Section Header */}
         <div className="border-b border-edge pb-4">

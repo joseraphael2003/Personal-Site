@@ -4,6 +4,23 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased] - 2026-12-31
+
+### Added
+- **Marquee Pause Button**: Every moving gallery has a Pause control, and stops by itself while a thumbnail has keyboard focus. Arrow keys move between thumbnails, and focused thumbnails stay in view.
+
+### Changed
+- **Section Links**: Navigation links now update the URL, move focus to the section and scroll instantly under reduced motion. The highlight clears back at the top of the page.
+- **Mobile Menu**: Opens over the page instead of pushing it down, and closes on Escape, on a tap outside, or when focus leaves it.
+- **Agency Dashboard Stack**: The project card now lists Next.js, React and PostgreSQL, matching the work history.
+
+### Fixed
+- **Mobile Menu Links**: Sections no longer land about 380px too far down.
+- **Tablet Project Cards**: Dates no longer spill out of half-width cards, so pages stop scrolling sideways around 768px.
+- **Wide Galleries**: Short galleries repeat enough times to fill wide screens without a blank gap.
+
+---
+
 ## [Unreleased] - 2026-10-14
 
 ### Changed
